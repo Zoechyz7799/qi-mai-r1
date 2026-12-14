@@ -1,9 +1,14 @@
 import { claimJourneyRelease, footprintCount, readJourney } from './journey-progress.mjs?v=three-practices';
-import { mountWinterMapZoom, practiceLabels, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=en-label-lag2';
-import { courseTrail, practicesPerFootprint } from './winter-routes.mjs?v=en-label-lag2';
+import { mountWinterMapZoom, practiceLabels, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=map-lite1';
+import { courseTrail, practicesPerFootprint } from './winter-routes.mjs?v=map-lite1';
 
 const routeArt = new URL('./journey-ridges.webp', import.meta.url).href;
 const taiChiArt = new URL('../assets/wuli/kanshan-taiji-ink.png', import.meta.url).href;
+
+function lightMapOn() {
+  return window.QimaiHomePerf?.prefersLightMap?.() === true
+    || document.documentElement.dataset.mapLite === 'true';
+}
 
 function avatarStepFromProgress(unlockedFootprints) {
   const open = courseTrail.filter(stop => !stop.locked).length;
@@ -50,6 +55,8 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
   let selection;
   let readVersion = 0;
   let claiming = false;
+  let unmountZoom = null;
+  let refreshTimer = 0;
 
   function render() {
     const {footprintProgress, nextByPractice, unlockedFootprints, activeFootprint, ready, released} = state;
@@ -60,6 +67,7 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
     const attempts = footprintProgress[index];
     const reached = attempts === practicesPerFootprint;
     const wardrobeReward = released && outfitName(released.outfit);
+    const lite = lightMapOn();
     const focus = document.activeElement;
     const activeStop = focus?.dataset.mapStop;
     const activePlace = focus?.dataset.mapPlace;
@@ -67,6 +75,7 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
     const activeZoom = focus?.dataset.mapZoom;
     const activeRoute = focus?.dataset.mapRoute;
     const activeCourse = focus?.dataset.courseAction;
+    const activeLite = focus?.dataset.mapLiteToggle != null;
     const restoreMapFocus = focus?.matches('.winter-map-viewport');
     const stationFocus = activeStop !== undefined &&
       (activePlace ? '.winter-map-place' : '.winter-map-pin') + '[data-map-stop="' + activeStop + '"]';
@@ -80,11 +89,22 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
     const unlockEn = reached ? 'This footprint is lit.' : 'Practice 60 seconds each time. Light it after 3 rounds.';
     const totalZh = `全图已点亮 ${unlockedFootprints} / ${footprintCount} 枚`;
     const totalEn = `Map lit ${unlockedFootprints} / ${footprintCount}`;
+    const liteZh = lite ? '轻量地图：开' : '轻量地图';
+    const liteEn = lite ? 'Lite map: on' : 'Lite map';
 
+    unmountZoom?.();
+    unmountZoom = null;
     content.innerHTML = `
       <div class="journey-route">
-        ${renderWinterMap(footprintProgress, nextByPractice, index, avatarStep)}
-        ${renderWinterRouteNav(route)}
+        ${renderWinterMap(footprintProgress, nextByPractice, index, avatarStep, {lite})}
+        <div class="winter-map-toolbar">
+          ${renderWinterRouteNav(route)}
+          <button class="winter-map-lite-toggle" type="button" data-map-lite-toggle
+            aria-pressed="${lite}"
+            data-lite-zh="${liteZh}" data-lite-en="${liteEn}"
+            data-lite-aria-zh="切换轻量地图模式" data-lite-aria-en="Toggle lightweight map mode"
+            aria-label="切换轻量地图模式">${liteZh}</button>
+        </div>
         <div id="journey-week" class="journey-story">
           <div aria-live="polite" data-map-detail>
             <h3><span data-practice-zh="${labels.zh}" data-practice-en="${labels.en}">${labels.zh}</span><span data-course-zh="${course?.title || places[0].name}" data-course-en="${course?.titleEn || places[0].nameEn || places[0].name}">${course?.title || places[0].name}</span></h3>
@@ -109,12 +129,13 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
         </div>
       </div>`;
 
-    mountWinterMapZoom(content.querySelector('.winter-map'), mapView);
+    unmountZoom = mountWinterMapZoom(content.querySelector('.winter-map'), mapView) || null;
     const retainedFocus = activeCourse ? content.querySelector('[data-course-action="' + activeCourse + '"]') :
       stationFocus ? content.querySelector(stationFocus) :
       activeAction ? content.querySelector('[data-map-action="' + activeAction + '"]') :
       activeZoom ? content.querySelector('[data-map-zoom="' + activeZoom + '"]') :
       activeRoute ? content.querySelector('[data-map-route="' + activeRoute + '"]') :
+      activeLite ? content.querySelector('[data-map-lite-toggle]') :
       restoreMapFocus ? content.querySelector('.winter-map-viewport') : null;
     retainedFocus?.focus({preventScroll: true});
     window.QimaiHomeI18n?.refresh?.();
@@ -181,7 +202,15 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
   content.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button || !state || button.disabled) return;
-    const {mapStop, mapAction, mapRoute, courseAction} = button.dataset;
+    const {mapStop, mapAction, mapRoute, courseAction, mapLiteToggle} = button.dataset;
+    if (mapLiteToggle != null) {
+      const next = !(window.QimaiHomePerf?.prefersLightMap?.() ?? lightMapOn());
+      window.QimaiHomePerf?.setLightMap?.(next);
+      document.documentElement.dataset.mapLite = next ? 'true' : 'false';
+      if (mapView.scale > 2.5) mapView.scale = 2.5;
+      render();
+      return;
+    }
     if (courseAction) {
       if (courseAction === 'micro') onPractice();
       else onCourse?.(courseAction);
@@ -232,11 +261,19 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
   taiChiDialog.addEventListener('close', () => content.querySelector('[data-map-action="practice"]')?.focus({preventScroll:true}));
   releaseDialog.addEventListener('close', () => content.querySelector('[data-map-action="training"]')?.focus({preventScroll: true}));
   function updateVisible() {
-    if (!document.hidden && !host.closest('[hidden]')) void refresh();
+    if (document.hidden || host.closest('[hidden]')) return;
+    if (refreshTimer) return;
+    refreshTimer = window.setTimeout(() => {
+      refreshTimer = 0;
+      void refresh();
+    }, 120);
   }
-  for (const event of ['qimai-diary-change', 'qimai-season-journey-change', 'qimai-focus-break-change', 'storage', 'pageshow', 'focus']) {
+  for (const event of ['qimai-diary-change', 'qimai-season-journey-change', 'qimai-focus-break-change', 'storage', 'pageshow']) {
     window.addEventListener(event, updateVisible);
   }
   document.addEventListener('visibilitychange', updateVisible);
+  window.QimaiHomePerf?.onLightMapChange?.(() => {
+    if (!host.closest('[hidden]') && state) render();
+  });
   return {refresh};
 }

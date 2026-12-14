@@ -101,7 +101,7 @@
   position: absolute;
   z-index: -1;
   inset: 6% 0 0 22%;
-  background: url("assets/workbuddy/home-ink-landscape.png") right bottom / min(100%, 860px) auto no-repeat;
+  background: url("assets/workbuddy/home-ink-landscape.webp?v=map-lite1") right bottom / min(100%, 720px) auto no-repeat;
   mix-blend-mode: multiply;
   pointer-events: none;
 }

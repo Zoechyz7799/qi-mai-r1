@@ -1,20 +1,28 @@
-import { courseTrail, practicesPerFootprint, winterFootprints, winterRoutes } from './winter-routes.mjs?v=en-label-lag2';
+import { courseTrail, practicesPerFootprint, winterFootprints, winterRoutes } from './winter-routes.mjs?v=map-lite1';
 
 const width = 1024;
 const height = 576;
-const mapImage = new URL('./winter-map-art.webp?v=map-perf', import.meta.url).href;
+const mapImage = new URL('./winter-map-art.webp?v=map-lite1', import.meta.url).href;
+const mapImageLite = new URL('./winter-map-art-lite.webp?v=map-lite1', import.meta.url).href;
 const maxZoom = 4;
+const maxZoomLite = 2.5;
 const zoomStep = 1.35;
 const center = {x: .5, y: .5};
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export { winterFootprints };
 
+function lightMapPreferred() {
+  return document.documentElement.dataset.mapLite === 'true'
+    || window.QimaiHomePerf?.prefersLightMap?.() === true;
+}
+
 function position(x, y) {
   return '--pin-x:' + (x / width * 100).toFixed(3) + '%;--pin-y:' + (y / height * 100).toFixed(3) + '%';
 }
 
-function locationButtons(selectedPlace) {
+function locationButtons(selectedPlace, lite) {
+  if (lite) return '';
   let offset = 0;
   return winterRoutes.map(route => {
     const start = offset;
@@ -34,7 +42,7 @@ function locationButtons(selectedPlace) {
   }).join('');
 }
 
-function courseCards(avatarStep) {
+function courseCards(avatarStep, lite) {
   return courseTrail.map((stop, index) => {
     const locked = Boolean(stop.locked);
     const current = index === avatarStep && !locked;
@@ -49,34 +57,44 @@ function courseCards(avatarStep) {
         data-detail-zh="${stop.detail}" data-detail-en="${stop.detailEn || stop.detail}"
         data-locked-label-zh="${locked ? '，尚未开放' : ''}" data-locked-label-en="${locked ? ', locked' : ''}"
         style="${position(stop.x, stop.y)}">
-        <img src="${stop.card}" width="96" height="144" alt="" decoding="async" loading="lazy" draggable="false">
-        <span class="winter-map-card-label">
+        <img src="${stop.card}" width="96" height="144" alt="" decoding="async" loading="${lite ? 'lazy' : 'eager'}" draggable="false">
+        ${lite ? '' : `<span class="winter-map-card-label">
           <strong>${stop.title}</strong>
           <small>${stop.detail}</small>
-        </span>
+        </span>`}
       </button>`;
   }).join('');
 }
 
-function trailPaths() {
+function trailPaths(lite) {
+  if (lite) {
+    // One polyline per route endpoint pair keeps ink without dense dash paints.
+    return winterRoutes.map(route => {
+      const first = route.points[0];
+      const last = route.points[route.points.length - 1];
+      return `<polyline style="--route-ink:${route.color}" points="${first.join(',')} ${last.join(',')}"></polyline>`;
+    }).join('');
+  }
   return winterRoutes.map(route => `<polyline style="--route-ink:${route.color}"
     points="${route.points.map(point => point.join(',')).join(' ')}"></polyline>`).join('');
 }
 
-export function renderWinterMap(progress, nextByPractice, selectedStop, avatarStep = 0) {
+export function renderWinterMap(progress, nextByPractice, selectedStop, avatarStep = 0, options = {}) {
+  const lite = options.lite ?? lightMapPreferred();
   const selectedPlace = winterFootprints[selectedStop].place;
+  const artSrc = lite ? mapImageLite : mapImage;
   return `
-    <figure class="winter-map">
+    <figure class="winter-map" data-map-lite="${lite ? 'true' : 'false'}">
       <div class="winter-map-viewport" tabindex="0" role="region" aria-label="山河养生地图，可缩放和拖动"
         data-map-region-zh="山河养生地图，可缩放和拖动" data-map-region-en="Stretch map — pinch or drag to explore">
         <div class="winter-map-picture">
-          <img class="winter-map-art" src="${mapImage}" width="${width}" height="${height}"
+          <img class="winter-map-art" src="${artSrc}" width="${width}" height="${height}"
             alt="水墨山河养生图，刘看山招式卡牌标记课程节点"
             data-alt-zh="水墨山河养生图，刘看山招式卡牌标记课程节点"
             data-alt-en="Ink landscape map with Kanshan course cards"
-            fetchpriority="high" decoding="async" draggable="false">
+            fetchpriority="${lite ? 'auto' : 'high'}" decoding="async" draggable="false">
           <svg class="winter-map-trails" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
-            ${trailPaths()}
+            ${trailPaths(lite)}
           </svg>
           ${winterFootprints.map(({x,y,index,route}, stop) => {
             const count = progress[stop];
@@ -86,16 +104,17 @@ export function renderWinterMap(progress, nextByPractice, selectedStop, avatarSt
             const title = route.practice.name + ' · 第 ' + (index + 1) + ' 枚脚印 · ' + count + ' / ' + practicesPerFootprint + ' 次';
             const markerZh = reached ? '✓' : index === 0 ? '起' : selected ? String(index + 1) : '';
             const markerEn = reached ? '✓' : index === 0 ? 'S' : selected ? String(index + 1) : '';
-            return `<button class="winter-map-pin${reached ? ' is-reached' : ''}${next ? ' is-next' : ''}${count > 0 && !reached ? ' is-progressing' : ''}${index === 0 ? ' is-start' : ''}"
+            const progressing = !lite && count > 0 && !reached;
+            return `<button class="winter-map-pin${reached ? ' is-reached' : ''}${next ? ' is-next' : ''}${progressing ? ' is-progressing' : ''}${index === 0 ? ' is-start' : ''}"
               type="button" tabindex="${selected ? 0 : -1}" data-map-stop="${stop}" data-office-practice="${route.id}" data-map-attempts="${count}"
               style="${position(x,y)};--route-ink:${route.color};--pin-fill:${count / practicesPerFootprint * 100}%"
               aria-label="${title}" title="${title}" aria-pressed="${selected}" ${next ? 'aria-current="step"' : ''}>
               <span aria-hidden="true" data-marker-zh="${markerZh}" data-marker-en="${markerEn}">${markerZh}</span>
             </button>`;
           }).join('')}
-          ${locationButtons(selectedPlace)}
+          ${locationButtons(selectedPlace, lite)}
           <div class="winter-map-cards" aria-label="刘看山招式卡牌节点">
-            ${courseCards(avatarStep)}
+            ${courseCards(avatarStep, lite)}
           </div>
         </div>
       </div>
@@ -141,6 +160,13 @@ export function mountWinterMapZoom(figure, view) {
   let suppressClick = false;
   let paintFrame = 0;
   let liveScale = view.scale;
+  let mapVisible = true;
+  let lastPaintAt = 0;
+  const frameMs = window.QimaiHomePerf?.frameMs ?? 33;
+
+  function ceiling() {
+    return lightMapPreferred() ? maxZoomLite : maxZoom;
+  }
 
   function markArtReady() {
     art?.classList.add('is-ready');
@@ -149,8 +175,25 @@ export function mountWinterMapZoom(figure, view) {
   else art?.addEventListener('load', markArtReady, {once: true});
   art?.addEventListener('error', markArtReady, {once: true});
 
-  function paintNow() {
+  const visibility = new IntersectionObserver((entries) => {
+    mapVisible = entries.some(entry => entry.isIntersecting && entry.intersectionRatio > 0.02);
+    if (!mapVisible) {
+      viewport.classList.remove('is-dragging');
+      dragging = false;
+      pointers.clear();
+    }
+  }, {threshold: [0, 0.02, 0.1]});
+  visibility.observe(viewport);
+
+  function paintNow(force = false) {
     paintFrame = 0;
+    if (!mapVisible && !force) return;
+    const now = performance.now();
+    if (!force && dragging && now - lastPaintAt < frameMs) {
+      paintFrame = requestAnimationFrame(() => paintNow(false));
+      return;
+    }
+    lastPaintAt = now;
     const edge = .5 / view.scale;
     view.x = clamp(view.x, edge, 1 - edge);
     view.y = clamp(view.y, edge, 1 - edge);
@@ -161,21 +204,26 @@ export function mountWinterMapZoom(figure, view) {
     if ((liveScale > 1) !== zoomed) viewport.dataset.zoomed = String(zoomed);
     liveScale = view.scale;
     readout.value = Math.round(view.scale * 100) + '%';
+    const cap = ceiling();
+    if (view.scale > cap) {
+      view.scale = cap;
+      picture.style.setProperty('--map-scale', view.scale);
+    }
     zoomOut.disabled = reset.disabled = view.scale === 1;
-    zoomIn.disabled = view.scale === maxZoom;
+    zoomIn.disabled = view.scale >= cap - 0.001;
   }
 
-  function paint() {
+  function paint(force = false) {
     if (paintFrame) return;
-    paintFrame = requestAnimationFrame(paintNow);
+    paintFrame = requestAnimationFrame(() => paintNow(force));
   }
 
   function zoomTo(scale, anchor = center, target = anchor) {
-    const next = clamp(scale, 1, maxZoom);
+    const next = clamp(scale, 1, ceiling());
     view.x += (anchor.x - .5) / view.scale - (target.x - .5) / next;
     view.y += (anchor.y - .5) / view.scale - (target.y - .5) / next;
     view.scale = next;
-    paint();
+    paint(true);
   }
 
   function localPoint({x, y}) {
@@ -212,7 +260,7 @@ export function mountWinterMapZoom(figure, view) {
       const [x, y] = directions[event.key];
       view.x += x * .1 / view.scale;
       view.y += y * .1 / view.scale;
-      paint();
+      paint(true);
     } else return;
     event.preventDefault();
   });
@@ -245,7 +293,7 @@ export function mountWinterMapZoom(figure, view) {
     viewport.classList.add('is-dragging');
     view.x -= (point.x - origin.x) / (viewport.clientWidth * view.scale);
     view.y -= (point.y - origin.y) / (viewport.clientHeight * view.scale);
-    paint();
+    paint(false);
   });
 
   function endPointer(event) {
@@ -253,6 +301,7 @@ export function mountWinterMapZoom(figure, view) {
     dragStart = pointers.values().next().value;
     dragging = false;
     viewport.classList.remove('is-dragging');
+    paint(true);
   }
 
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) viewport.addEventListener(event, endPointer);
@@ -263,5 +312,15 @@ export function mountWinterMapZoom(figure, view) {
     }
     suppressClick = false;
   }, true);
-  paint();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      dragging = false;
+      viewport.classList.remove('is-dragging');
+      pointers.clear();
+    }
+  });
+
+  paint(true);
+  return () => visibility.disconnect();
 }

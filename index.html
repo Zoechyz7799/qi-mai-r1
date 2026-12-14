@@ -3,14 +3,32 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="qimai-version" content="4.8"><meta name="qimai-build" content="pet-4"><title>气脉陪练 · 刘看山陪你舒展</title>
+<script>
+(() => {
+  try {
+    const stored = localStorage.getItem('qimai.lightMap');
+    let lite = stored === '1' || stored === 'true';
+    if (stored == null) {
+      lite = matchMedia('(prefers-reduced-motion: reduce)').matches
+        || matchMedia('(max-width: 720px), (pointer: coarse)').matches
+        || Boolean(navigator.connection && navigator.connection.saveData);
+    } else if (stored === '0' || stored === 'false') {
+      lite = false;
+    }
+    document.documentElement.dataset.mapLite = lite ? 'true' : 'false';
+  } catch {
+    document.documentElement.dataset.mapLite = 'false';
+  }
+})();
+</script>
 <link rel="icon" href="assets/gif/idle.gif"><link rel="stylesheet" href="style.css?v=seated-short-demo"><link rel="stylesheet" href="bridge/bridge.css?v=reminder-story"><link rel="stylesheet" href="bridge/continuity.css?v=practice-tools"><link rel="stylesheet" href="bridge/diary.css?v=paper-1"><link rel="stylesheet" href="pet-install.css?v=paper-1">
-<link rel="stylesheet" href="home-song.css?v=hackathon-brand1"><link rel="stylesheet" href="wardrobe-dialog.css">
+<link rel="stylesheet" href="home-song.css?v=map-lite1"><link rel="stylesheet" href="wardrobe-dialog.css">
 <link rel="stylesheet" href="wushu/game.css?v=practice-cards">
 <link rel="stylesheet" href="wushu/form-draw.css">
 <link rel="stylesheet" href="journey-training.css?v=journey-book">
 <link rel="stylesheet" href="wuli-stage.css?v=wuli-rewards">
-<link rel="preload" as="image" type="image/webp" href="atlas/winter-map-art.webp?v=map-perf">
-<link rel="stylesheet" href="atlas/journey-map.css?v=en-label-lag2">
+<link rel="preload" as="image" type="image/webp" href="atlas/winter-map-art.webp?v=map-lite1">
+<link rel="stylesheet" href="atlas/journey-map.css?v=map-lite1">
 <link rel="stylesheet" href="site-nav.css?v=calm-drawer"><script defer src="site-nav.js?v=home-lang2"></script>
 <link rel="stylesheet" href="workbuddy-pet.css?v=pomodoro">
 <link rel="stylesheet" href="focus-timer.css?v=activity-panel">
@@ -70,7 +88,7 @@
           <div class="mascot-pedestal" aria-hidden="true"></div>
           <button id="homeKanshan" class="workbuddy-mascot-link" type="button" aria-label="和刘看山一起练习，双击立即提醒" data-home-i18n-aria="mascotAria">
             <span class="hero-mascot kanshan-outfit" aria-hidden="true">
-              <img id="homeMascot" src="assets/workbuddy/kanshan-sway.webp" width="320" height="320" alt="">
+              <img id="homeMascot" src="assets/workbuddy/kanshan-sway-still.webp" width="320" height="320" alt="" data-motion-src="assets/workbuddy/kanshan-sway.webp">
               <canvas width="320" height="320" hidden></canvas>
             </span>
             <span class="avatar-caption" data-home-i18n="mascot">刘看山</span>
@@ -246,7 +264,7 @@
   </header>
   <div class="wardrobe-current">
     <span id="wardrobeAvatar" class="kanshan-outfit" aria-hidden="true">
-      <img src="assets/workbuddy/kanshan-sway.webp" width="320" height="320" alt="">
+      <img src="assets/workbuddy/kanshan-sway-still.webp" width="320" height="320" alt="" data-motion-src="assets/workbuddy/kanshan-sway.webp">
       <canvas width="320" height="320" hidden></canvas>
     </span>
     <div><h3>当前装扮</h3><p id="currentOutfit">原始造型</p></div>
@@ -331,7 +349,7 @@
 </dialog>
 <dialog id="aboutDialog" class="dialog"><button class="dialog-close" data-close="aboutDialog" aria-label="关闭课程说明">×</button><h2>这一次，怎样练得更从容</h2><p>本作品为知乎创客松出海赛道参赛原型。刘看山形象与动态素材基于知乎黑客松官方刘看山 IP 素材制作，练习动画在该形象基础上制作。</p><p>站姿课程按易筋经十二势顺序编排，使用角色动画展示主要动作路径。坐姿课程是上半身改编练习。当前课程采用统一教学节奏，完整动作细节请结合下方教学资料学习。</p><p>AI 反馈逐步观察十二势的手臂、腿部与躯干要点；复杂动作需按提示调整镜头角度，遮挡或三维信息不清时不判定通关。掌形、用力与完整功法标准不由摄像头判定。动画示意、呼吸提示和图像反馈都需要按自己的舒适范围使用。身体不适时可随时停止。</p><p>金币来自完成练习。动作卡记录跟练次数和 AI 观察达标次数。好友榜使用手动交换的战报。</p><div id="sources"></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="tracking-config.js"></script><script src="courses.js?v=practice-pace"></script><script src="motion.js"></script><script src="video-reference.js"></script><script src="progress.js?v=practice-pace"></script><script src="companion.js?v=office-practice"></script><script src="voice-clips.js"></script><script src="practice-voice.js?v=1"></script><script src="voice-locales.js?v=practice-pace"></script><script src="sound.js?v=practice-pace"></script><script src="coach.js"></script><script src="reminder.js?v=wardrobe-dialog1"></script><script src="tracker.js?v=office-camera"></script><script src="daily-evaluator.js"></script><script src="app.js?v=en-label-lag2"></script><script type="module" src="bridge/home.mjs?v=practice-tools"></script>
-<script type="module" src="home-i18n.mjs?v=en-label-lag3"></script>
-<script type="module" src="home-perf.mjs?v=en-label-lag3"></script>
+<script src="tracking-config.js"></script><script src="courses.js?v=practice-pace"></script><script src="motion.js"></script><script src="video-reference.js"></script><script src="progress.js?v=practice-pace"></script><script src="companion.js?v=office-practice"></script><script src="voice-clips.js"></script><script src="practice-voice.js?v=1"></script><script src="voice-locales.js?v=practice-pace"></script><script src="sound.js?v=practice-pace"></script><script src="coach.js"></script><script src="reminder.js?v=wardrobe-dialog1"></script><script src="tracker.js?v=office-camera"></script><script src="daily-evaluator.js"></script><script src="app.js?v=map-lite1"></script><script type="module" src="bridge/home.mjs?v=practice-tools"></script>
+<script type="module" src="home-i18n.mjs?v=map-lite1"></script>
+<script type="module" src="home-perf.mjs?v=map-lite1"></script>
 </body></html>

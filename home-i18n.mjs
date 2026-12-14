@@ -107,6 +107,7 @@ function writeLocale(locale) {
 let applying = false;
 
 function localeField(node, base, locale) {
+  if (!node) return null;
   return node.getAttribute('data-' + base + '-' + (locale === 'en' ? 'en' : 'zh'));
 }
 
@@ -188,6 +189,13 @@ function applyMapLabels(root, locale) {
   for (const [action, base] of [['release', 'release'], ['training', 'training'], ['outfit', 'outfit'], ['share', 'share']]) {
     const button = story.querySelector(`[data-map-action="${action}"]`);
     setText(button, localeField(button, base, locale));
+  }
+
+  const liteToggle = root.querySelector('[data-map-lite-toggle]');
+  if (liteToggle) {
+    setText(liteToggle, localeField(liteToggle, 'lite', locale));
+    const liteAria = localeField(liteToggle, 'lite-aria', locale);
+    if (liteAria != null) liteToggle.setAttribute('aria-label', liteAria);
   }
 }
 
