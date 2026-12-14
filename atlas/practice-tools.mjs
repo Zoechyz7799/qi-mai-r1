@@ -1,4 +1,4 @@
-import {mountConstitution} from './constitution.mjs?v=five-state';
+import {mountConstitution} from './constitution.mjs?v=wuzang-order';
 import {vitalityProfileEvent, vitalityProfileKey} from './vitality-profile.mjs?v=five-state';
 import {mountDiary, zhihuSearchUrl} from '../bridge/diary-ui.mjs?v=practice-tools';
 import {listNotes} from '../practice-diary.mjs';
