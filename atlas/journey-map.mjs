@@ -1,6 +1,6 @@
 import { claimJourneyRelease, footprintCount, readJourney } from './journey-progress.mjs?v=three-practices';
-import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=map-perf';
-import { courseTrail, practicesPerFootprint } from './winter-routes.mjs';
+import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=map-labels';
+import { courseTrail, practicesPerFootprint } from './winter-routes.mjs?v=map-labels';
 
 const routeArt = new URL('./journey-ridges.webp', import.meta.url).href;
 const taiChiArt = new URL('../assets/wuli/kanshan-taiji-ink.png', import.meta.url).href;
