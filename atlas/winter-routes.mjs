@@ -1,6 +1,6 @@
 import { officePractices } from '../office-practice.mjs?v=three-practices';
 
-/** Ink-map geometry for Zoe's shanshui base (1024×576). */
+/** Ink-map geometry in logical 1024×576 space (art may be 768/640 decode). */
 export const winterRoutes = [
   {
     id:'shoulder', color:'#547660',
