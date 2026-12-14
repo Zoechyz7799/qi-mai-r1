@@ -1,7 +1,7 @@
 (async function () {
   'use strict';
   const $=id=>document.getElementById(id);
-  if(location.protocol==='file:') { $('fileWarning').hidden=false;return; }
+  if(location.protocol==='file:') return;
   const D=QimaiData,P=QimaiProgress,Store=QimaiStore,Avatar=QimaiCompanion,Sound=QimaiSound;
   const [{savePractice},{practiceCardArt},{mountWorkbuddyPet},{renderPracticeCardReward},{mountJourneyTraining},{mountWuliStage},{mountFormDraw,awardFormDraw},{mountFocusTimer,focusTimerEvent,formatFocusTime},{mountCircle,readCircleLink},panelLocale,{createPracticeFeedback},{readPracticeVitalityChange},{mountJourneyMap},{mountHealthSettings,mountVitalityPopover,prefersSeatedPractice},{mountKanshanWardrobe},{readJourneyOutfits},{officeLesson,officePose,officePracticeSeconds},{createOfficeObserver}]=await Promise.all([
     import('./practice-diary.mjs'),import('./wushu/workbuddy-cards.mjs?v=ink-album'),import('./workbuddy-pet.mjs?v=strict-focus'),

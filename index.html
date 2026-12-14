@@ -19,7 +19,7 @@
 </head>
 <body>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-6 7 6-7 6"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol><symbol id="i-journey" viewBox="0 0 24 24"><path d="M4 20h16M3 16l6-10 4 7 3-4 5 7M9 6V2m0 0h5l-2 2H9"/></symbol><symbol id="i-wardrobe" viewBox="0 0 24 24"><path d="m8 4-5 3 3 6 2-1v9h8v-9l2 1 3-6-5-3c0 4-8 4-8 0Z"/></symbol><symbol id="i-friends" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m15-7a4 4 0 0 1 5 4v3M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm4-3a4 4 0 0 1 0 8"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C-1 5 12 2 21 3c0 13-6 19-16 16Zm0 0L16 8"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/></symbol><symbol id="i-chair" viewBox="0 0 24 24"><path d="M6 3v10h12M6 9h12v8H5m1-4v8m12-4v4M18 9V5"/></symbol><symbol id="i-stand" viewBox="0 0 24 24"><path d="M9 4a3 3 0 1 0 6 0 3 3 0 0 0-6 0Zm3 5v6m-7-4 7-2 7 2M8 22l4-7 4 7"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0-6v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16M3 4c3-1 6-1 9 1 3-2 6-2 9-1v16c-3-1-6-1-9 1-3-2-6-2-9-1Z"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="m4 9 5 0 5-5v16l-5-5H4Zm14-2c3 3 3 7 0 10"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm-4-10v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7l4 5-4 5-4-5Z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20 5c-3-3-6-1-8 2-2-3-5-5-8-2-4 4 1 9 8 15 7-6 12-11 8-15Z"/></symbol></defs></svg>
-<div id="fileWarning" hidden>请先解压，并双击「启动-Demo-Mac.command」或「启动-Demo-Windows.bat」打开本地服务。</div>
+<div id="fileWarning" hidden></div>
 <div id="siteNavShell"><aside id="siteDrawer" class="sidebar" aria-label="网站导航">
   <a class="brand" href="./" data-page="home"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg></span><span><span data-home-i18n="brand">气脉陪练</span><small data-home-i18n="brandTag">和刘看山，一起慢慢来</small></span></a>
   <nav aria-label="主导航">
@@ -323,10 +323,9 @@
   <p id="circleShareFeedback" role="status"></p>
   <p class="muted circle-share-help" id="circleShareHelp">复制后，通过微信或其他聊天工具发给好友。</p>
 </dialog>
-<dialog id="journeyTrainingDialog" class="journey-training-dialog" aria-labelledby="journeyTrainingTitle">
+<dialog id="journeyTrainingDialog" class="journey-training-dialog" aria-labelledby="wuliTitle">
   <header class="journey-training-bar">
-    <h2 id="journeyTrainingTitle">全开招式</h2>
-    <button type="button" class="button" data-close="journeyTrainingDialog">返回山间旅程</button>
+    <button type="button" class="button" data-close="journeyTrainingDialog">关闭</button>
   </header>
   <section id="wuli" aria-labelledby="wuliTitle"></section>
 </dialog>
