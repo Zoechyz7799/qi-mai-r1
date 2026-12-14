@@ -1,0 +1,63 @@
+# Deploy static site from repo root to GitHub Pages.
+# Agent token cannot call Pages API (403); Actions GITHUB_TOKEN with pages:write can.
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure Pages uses GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO="${{ github.repository }}"
+          if gh api "repos/${REPO}/pages" >/dev/null 2>&1; then
+            echo "Pages exists; set build_type=workflow"
+            gh api --method PUT "repos/${REPO}/pages" -f build_type=workflow
+          else
+            echo "Creating Pages site (build_type=workflow)"
+            gh api --method POST "repos/${REPO}/pages" -f build_type=workflow
+          fi
+          gh api "repos/${REPO}/pages" --jq '{status,build_type,html_url,source}'
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare publish directory
+        run: |
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='_site' \
+            ./ _site/
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
