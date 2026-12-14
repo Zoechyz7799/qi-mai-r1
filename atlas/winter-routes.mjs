@@ -1,38 +1,38 @@
 import { officePractices } from '../office-practice.mjs?v=three-practices';
 
-// Footprint geometry stays for progress math; place copy is course-facing, not cultural landmarks.
+/** Ink-map geometry for Zoe's shanshui base (1024×576). */
 export const winterRoutes = [
   {
-    id:'shoulder', color:'#4f6b58',
-    points:[[120,520],[220,460],[320,400],[420,340],[520,280],[620,220],[720,160],[820,100]],
+    id:'shoulder', color:'#547660',
+    points:[[418,405],[390,350],[360,310],[340,270],[400,220],[480,190],[540,170],[580,168]],
     places:[
-      {name:'起点', art:'60 秒舒展', label:[80,540], at:0},
-      {name:'站姿', art:'易筋经', label:[840,80], at:7}
+      {name:'青眉山', art:'60 秒舒展', label:[500,470], at:0},
+      {name:'少林寺', art:'易筋经', label:[500,95], at:7}
     ]
   },
   {
-    id:'legs', color:'#6a7d63',
-    points:[[180,560],[280,500],[380,440],[480,380],[580,320],[680,260],[780,200],[880,140]],
+    id:'legs', color:'#a46543',
+    points:[[740,422],[700,380],[650,340],[600,300],[620,240],[680,200],[720,170],[780,200]],
     places:[
-      {name:'坐姿', art:'一椅松风', label:[140,580], at:0},
-      {name:'基础', art:'三势', label:[720,220], at:4},
-      {name:'完整', art:'十二势', label:[900,120], at:7}
+      {name:'山门', art:'起点', label:[860,490], at:0},
+      {name:'云亭', art:'五禽戏', label:[740,280], at:4},
+      {name:'武当山', art:'十二段锦', label:[840,150], at:7}
     ]
   },
   {
-    id:'waist', color:'#5c7366',
-    points:[[100,480],[200,420],[300,360],[400,300],[500,240],[600,180],[700,120]],
+    id:'waist', color:'#597d88',
+    points:[[153,373],[180,340],[220,310],[260,290],[300,270],[280,220],[220,160],[180,100]],
     places:[
-      {name:'腰背', art:'回正', label:[60,500], at:0},
-      {name:'舒展', art:'阶梯', label:[720,100], at:6}
+      {name:'青城山', art:'一椅松风', label:[70,450], at:0},
+      {name:'峨眉山', art:'十二桩意', label:[95,55], at:7}
     ]
   },
   {
-    id:'eyes', color:'#6d7f68',
-    points:[[160,440],[260,380],[360,320],[460,260],[560,200],[660,140],[760,80]],
+    id:'eyes', color:'#92704f',
+    points:[[324,281],[380,250],[450,220],[520,180],[580,150],[640,130],[700,120]],
     places:[
-      {name:'眼部', art:'远眺', label:[120,460], at:0},
-      {name:'下一程', art:'敬请期待', label:[780,60], at:6, locked:true}
+      {name:'松台', art:'远眺', label:[250,230], at:0},
+      {name:'陈家沟', art:'太极拳', label:[760,70], at:6, action:'taiji'}
     ]
   }
 ].map(route => ({...route, practice:officePractices.find(practice => practice.id === route.id)}));
@@ -44,11 +44,29 @@ export const winterFootprints = winterRoutes.flatMap(route => route.points.map((
 
 export const practicesPerFootprint = 3;
 
-/** Visual course staircase — open nodes map to real practice entries. */
+/**
+ * Course nodes use official Liu Kanshan practice cards (workbuddy/cards).
+ * Positions sit on the cleaned path stops (former doodle spots).
+ */
 export const courseTrail = [
-  {id:'micro', title:'60 秒舒展', detail:'工间部位快练', action:'micro'},
-  {id:'seated', title:'坐姿 · 一椅松风', detail:'完整坐姿课程', action:'seated'},
-  {id:'standing-basic', title:'站姿 · 易筋经基础三势', detail:'端侧 AI 视觉跟练', action:'standing-basic'},
-  {id:'standing-full', title:'完整 · 易筋经十二势', detail:'端侧 AI 视觉跟练', action:'standing-full'},
-  {id:'next', title:'下一程 · 更多东方导引（v2.0 敬请期待）', detail:'尚未开放', action:'locked', locked:true}
+  {
+    id:'micro', title:'60 秒舒展', detail:'工间快练', action:'micro',
+    card:'assets/workbuddy/cards/one.png', x:430, y:420
+  },
+  {
+    id:'seated', title:'一椅松风', detail:'坐姿课程', action:'seated',
+    card:'assets/workbuddy/cards/two.png', x:300, y:295
+  },
+  {
+    id:'standing-basic', title:'易筋经三势', detail:'站姿基础', action:'standing-basic',
+    card:'assets/workbuddy/cards/three.png', x:560, y:175
+  },
+  {
+    id:'standing-full', title:'易筋经十二势', detail:'完整站姿', action:'standing-full',
+    card:'assets/workbuddy/cards/master.png', x:175, y:360
+  },
+  {
+    id:'next', title:'下一程 v2.0', detail:'敬请期待', action:'locked',
+    locked:true, card:'assets/workbuddy/cards/one.png', x:680, y:145
+  }
 ];

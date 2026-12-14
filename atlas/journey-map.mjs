@@ -1,5 +1,5 @@
 import { claimJourneyRelease, footprintCount, readJourney } from './journey-progress.mjs?v=three-practices';
-import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=trail-path';
+import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=kanshan-cards';
 import { courseTrail, practicesPerFootprint } from './winter-routes.mjs';
 
 const routeArt = new URL('./journey-ridges.webp', import.meta.url).href;
@@ -28,7 +28,7 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
         <button class="dialog-close" type="submit" aria-label="关闭太极拳介绍">×</button>
       </form>
       <header class="taiji-heading">
-        <p>参考资料</p>
+        <p>陈家沟</p>
         <h2 id="taiChiTitle">太极拳</h2>
       </header>
       <img class="taiji-illustration" width="1254" height="1254" alt="刘看山身穿青绿色练功衣，在水墨远山前摆出太极起势">
@@ -45,6 +45,7 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
   const content = host.querySelector('[data-journey-content]');
   const releaseDialog = host.querySelector('#journeyReleaseDialog');
   const taiChiDialog = host.querySelector('#taiChiDialog');
+  const mapView = {scale: 1, x: .5, y: .5};
   let state;
   let selection;
   let readVersion = 0;
@@ -55,16 +56,22 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
     const index = selection ?? activeFootprint;
     const stop = winterFootprints[index];
     const {route} = stop;
-    const {practice} = route;
+    const {practice, places} = route;
     const attempts = footprintProgress[index];
     const reached = attempts === practicesPerFootprint;
     const wardrobeReward = released && outfitName(released.outfit);
     const focus = document.activeElement;
-    const activeCourse = focus?.dataset.courseAction;
-    const activeRoute = focus?.dataset.mapRoute;
+    const activeStop = focus?.dataset.mapStop;
+    const activePlace = focus?.dataset.mapPlace;
     const activeAction = focus?.dataset.mapAction;
+    const activeZoom = focus?.dataset.mapZoom;
+    const activeRoute = focus?.dataset.mapRoute;
+    const activeCourse = focus?.dataset.courseAction;
+    const restoreMapFocus = focus?.matches('.winter-map-viewport');
+    const stationFocus = activeStop !== undefined &&
+      (activePlace ? '.winter-map-place' : '.winter-map-pin') + '[data-map-stop="' + activeStop + '"]';
     const avatarStep = avatarStepFromProgress(unlockedFootprints);
-    const courseLabel = courseTrail[avatarStep]?.title || '山间阶梯';
+    const courseLabel = courseTrail[avatarStep]?.title || places[0].name;
 
     content.innerHTML = `
       <div class="journey-route">
@@ -94,10 +101,13 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
         </div>
       </div>`;
 
-    mountWinterMapZoom();
+    mountWinterMapZoom(content.querySelector('.winter-map'), mapView);
     const retainedFocus = activeCourse ? content.querySelector('[data-course-action="' + activeCourse + '"]') :
+      stationFocus ? content.querySelector(stationFocus) :
       activeAction ? content.querySelector('[data-map-action="' + activeAction + '"]') :
-      activeRoute ? content.querySelector('[data-map-route="' + activeRoute + '"]') : null;
+      activeZoom ? content.querySelector('[data-map-zoom="' + activeZoom + '"]') :
+      activeRoute ? content.querySelector('[data-map-route="' + activeRoute + '"]') :
+      restoreMapFocus ? content.querySelector('.winter-map-viewport') : null;
     retainedFocus?.focus({preventScroll: true});
   }
 
@@ -162,7 +172,7 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
   content.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button || !state || button.disabled) return;
-    const {mapAction, mapRoute, courseAction} = button.dataset;
+    const {mapStop, mapAction, mapRoute, courseAction} = button.dataset;
     if (courseAction) {
       if (courseAction === 'micro') onPractice();
       else onCourse?.(courseAction);
@@ -177,6 +187,12 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
     if (mapRoute) {
       selection = state.nextByPractice[mapRoute];
       render();
+      return;
+    }
+    if (mapStop !== undefined) {
+      selection = Number(mapStop);
+      render();
+      content.querySelector('[data-map-detail]')?.scrollIntoView({block: 'nearest'});
       return;
     }
     if (mapAction === 'practice') onPractice(winterFootprints[selection ?? state.activeFootprint].route.practice);

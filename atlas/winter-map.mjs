@@ -1,88 +1,100 @@
-import { courseTrail, winterFootprints, winterRoutes } from './winter-routes.mjs';
+import { courseTrail, practicesPerFootprint, winterFootprints, winterRoutes } from './winter-routes.mjs';
 
-const kanshanArt = new URL('../assets/mascot/kanshan-comic.png', import.meta.url).href;
+const width = 1024;
+const height = 576;
+const mapImage = new URL('./winter-map-art.webp?v=kanshan-cards', import.meta.url).href;
+const maxZoom = 4;
+const zoomStep = 1.35;
+const center = {x: .5, y: .5};
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export { winterFootprints };
 
-/** Percent positions along the ascending trail (left → right, bottom → top). */
-const STOP_AT = [
-  {x: 8, y: 78},
-  {x: 28, y: 62},
-  {x: 48, y: 46},
-  {x: 68, y: 30},
-  {x: 88, y: 16}
-];
-
-function mountainsMarkup() {
-  return `
-    <svg class="journey-trail-sky" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="trailMist" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fbfaf6"/>
-          <stop offset=".55" stop-color="#f7f5ef"/>
-          <stop offset="1" stop-color="#eef1e6"/>
-        </linearGradient>
-        <linearGradient id="farRidge" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9aada0" stop-opacity=".32"/>
-          <stop offset="1" stop-color="#7e9586" stop-opacity=".14"/>
-        </linearGradient>
-        <linearGradient id="nearRidge" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#6f8776" stop-opacity=".38"/>
-          <stop offset="1" stop-color="#5a7262" stop-opacity=".16"/>
-        </linearGradient>
-      </defs>
-      <rect width="1000" height="560" fill="url(#trailMist)"/>
-      <path fill="url(#farRidge)" d="M0 320 C90 280 160 250 250 270 C360 295 430 230 540 250 C650 270 740 210 850 240 C920 258 970 250 1000 260 L1000 560 L0 560 Z"/>
-      <path fill="url(#nearRidge)" d="M0 390 C130 340 210 360 310 335 C420 305 520 360 630 320 C740 280 840 330 940 310 C970 304 990 308 1000 312 L1000 560 L0 560 Z"/>
-    </svg>`;
+function position(x, y) {
+  return '--pin-x:' + (x / width * 100).toFixed(3) + '%;--pin-y:' + (y / height * 100).toFixed(3) + '%';
 }
 
-function pathMarkup(activeIndex) {
-  const points = STOP_AT.map(({x, y}) => `${x * 10},${y * 5.6}`).join(' ');
-  const progress = STOP_AT.slice(0, Math.max(1, activeIndex + 1))
-    .map(({x, y}) => `${x * 10},${y * 5.6}`).join(' ');
-  return `
-    <svg class="journey-trail-path" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
-      <polyline class="journey-trail-rail" points="${points}"></polyline>
-      <polyline class="journey-trail-rail is-progress" points="${progress}"></polyline>
-    </svg>`;
+function locationButtons(selectedPlace) {
+  let offset = 0;
+  return winterRoutes.map(route => {
+    const start = offset;
+    offset += route.points.length;
+    return route.places.map(place => {
+      const action = place.action ? 'data-map-action="taiji" aria-haspopup="dialog" aria-controls="taiChiDialog"' :
+        'tabindex="-1" aria-pressed="' + (place === selectedPlace) + '"';
+      return `
+        <button class="winter-map-place" type="button"
+          data-map-stop="${start + place.at}" data-map-place="${place.name}" ${action}
+          style="${position(...place.label)}">
+          <strong>${place.name}</strong><span>${place.art}</span>
+        </button>`;
+    }).join('');
+  }).join('');
+}
+
+function courseCards(avatarStep) {
+  return courseTrail.map((stop, index) => {
+    const locked = Boolean(stop.locked);
+    const current = index === avatarStep && !locked;
+    const done = index < avatarStep && !locked;
+    return `
+      <button class="winter-map-card${locked ? ' is-locked' : ''}${current ? ' is-current' : ''}${done ? ' is-done' : ''}"
+        type="button"
+        ${locked ? 'disabled aria-disabled="true"' : `data-course-action="${stop.action}"`}
+        aria-current="${current ? 'step' : 'false'}"
+        aria-label="${stop.title}${locked ? '，尚未开放' : ''}"
+        style="${position(stop.x, stop.y)}">
+        <img src="${stop.card}" width="720" height="1080" alt="" decoding="async" draggable="false">
+        <span class="winter-map-card-label">
+          <strong>${stop.title}</strong>
+          <small>${stop.detail}</small>
+        </span>
+      </button>`;
+  }).join('');
+}
+
+function trailPaths() {
+  return winterRoutes.map(route => `<polyline style="--route-ink:${route.color}"
+    points="${route.points.map(point => point.join(',')).join(' ')}"></polyline>`).join('');
 }
 
 export function renderWinterMap(progress, nextByPractice, selectedStop, avatarStep = 0) {
-  const selected = winterFootprints[selectedStop];
-  const nextStop = nextByPractice[selected.route.id];
-  const avatar = STOP_AT[Math.min(avatarStep, STOP_AT.length - 1)];
+  const selectedPlace = winterFootprints[selectedStop].place;
   return `
-    <figure class="journey-trail winter-map">
-      <div class="journey-trail-scene" role="region" aria-label="山间阶梯进度路径">
-        ${mountainsMarkup()}
-        ${pathMarkup(avatarStep)}
-        <ol class="journey-trail-stops">
-          ${courseTrail.map((stop, index) => {
-            const locked = Boolean(stop.locked);
-            const current = index === avatarStep && !locked;
-            const done = index < avatarStep && !locked;
-            const at = STOP_AT[index];
-            return `
-              <li class="journey-trail-stop${locked ? ' is-locked' : ''}${current ? ' is-current' : ''}${done ? ' is-done' : ''}"
-                style="--stop-x:${at.x}%;--stop-y:${at.y}%">
-                <button type="button"
-                  ${locked ? 'disabled aria-disabled="true"' : `data-course-action="${stop.action}"`}
-                  aria-current="${current ? 'step' : 'false'}"
-                  aria-label="${stop.title}${locked ? '，尚未开放' : ''}">
-                  <span class="journey-trail-dot" aria-hidden="true">${done ? '✓' : index + 1}</span>
-                  <span class="journey-trail-copy">
-                    <strong>${stop.title}</strong>
-                    <small>${stop.detail}</small>
-                  </span>
-                </button>
-              </li>`;
+    <figure class="winter-map">
+      <div class="winter-map-viewport" tabindex="0" role="region" aria-label="山河养生地图，可缩放和拖动">
+        <div class="winter-map-picture">
+          <img class="winter-map-art" src="${mapImage}" width="${width}" height="${height}"
+            alt="水墨山河养生图，刘看山招式卡牌标记课程节点" decoding="async" draggable="false">
+          <svg class="winter-map-trails" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+            ${trailPaths()}
+          </svg>
+          ${winterFootprints.map(({x,y,index,route}, stop) => {
+            const count = progress[stop];
+            const reached = count === practicesPerFootprint;
+            const next = stop === nextByPractice[route.id] && !reached;
+            const selected = stop === selectedStop;
+            const title = route.practice.name + ' · 第 ' + (index + 1) + ' 枚脚印 · ' + count + ' / ' + practicesPerFootprint + ' 次';
+            const marker = reached ? '✓' : index === 0 ? '起' : selected ? index + 1 : '';
+            return `<button class="winter-map-pin${reached ? ' is-reached' : ''}${next ? ' is-next' : ''}${count > 0 && !reached ? ' is-progressing' : ''}${index === 0 ? ' is-start' : ''}"
+              type="button" tabindex="${selected ? 0 : -1}" data-map-stop="${stop}" data-office-practice="${route.id}" data-map-attempts="${count}"
+              style="${position(x,y)};--route-ink:${route.color};--pin-fill:${count / practicesPerFootprint * 100}%"
+              aria-label="${title}" title="${title}" aria-pressed="${selected}" ${next ? 'aria-current="step"' : ''}>
+              <span aria-hidden="true">${marker}</span>
+            </button>`;
           }).join('')}
-        </ol>
-        <img class="journey-trail-avatar" src="${kanshanArt}" width="320" height="320"
-          alt="刘看山" decoding="async" style="--avatar-x:${avatar.x}%;--avatar-y:${avatar.y}%">
+          ${locationButtons(selectedPlace)}
+          <div class="winter-map-cards" aria-label="刘看山招式卡牌节点">
+            ${courseCards(avatarStep)}
+          </div>
+        </div>
       </div>
-      <p class="journey-trail-caption">当前招式脚印：${selected.route.practice.name} · 第 ${selected.index + 1} 枚 · 下一点 ${nextStop === selectedStop ? '在此' : '已标记'}</p>
+      <div class="winter-map-zoom" role="group" aria-label="地图缩放">
+        <button type="button" data-map-zoom="out" aria-label="缩小地图" title="缩小地图">−</button>
+        <output aria-label="地图缩放比">100%</output>
+        <button type="button" data-map-zoom="in" aria-label="放大地图" title="放大地图">+</button>
+        <button type="button" data-map-zoom="reset" aria-label="恢复地图全景" title="恢复地图全景">复位</button>
+      </div>
     </figure>`;
 }
 
@@ -93,5 +105,124 @@ export function renderWinterRouteNav(selectedRoute) {
   </div>`;
 }
 
-/** Zoom/pan removed with the old art map; keep API so callers stay stable. */
-export function mountWinterMapZoom() {}
+export function mountWinterMapZoom(figure, view) {
+  const viewport = figure.querySelector('.winter-map-viewport');
+  const picture = figure.querySelector('.winter-map-picture');
+  const controls = figure.querySelector('.winter-map-zoom');
+  const readout = controls.querySelector('output');
+  const zoomOut = controls.querySelector('[data-map-zoom="out"]');
+  const zoomIn = controls.querySelector('[data-map-zoom="in"]');
+  const reset = controls.querySelector('[data-map-zoom="reset"]');
+  const pointers = new Map();
+  let dragStart;
+  let dragging = false;
+  let suppressClick = false;
+
+  function paint() {
+    const edge = .5 / view.scale;
+    view.x = clamp(view.x, edge, 1 - edge);
+    view.y = clamp(view.y, edge, 1 - edge);
+    picture.style.setProperty('--map-scale', view.scale);
+    picture.style.setProperty('--map-x', (.5 - view.x * view.scale) * 100 + '%');
+    picture.style.setProperty('--map-y', (.5 - view.y * view.scale) * 100 + '%');
+    viewport.dataset.zoomed = String(view.scale > 1);
+    readout.value = Math.round(view.scale * 100) + '%';
+    zoomOut.disabled = reset.disabled = view.scale === 1;
+    zoomIn.disabled = view.scale === maxZoom;
+  }
+
+  function zoomTo(scale, anchor = center, target = anchor) {
+    const next = clamp(scale, 1, maxZoom);
+    view.x += (anchor.x - .5) / view.scale - (target.x - .5) / next;
+    view.y += (anchor.y - .5) / view.scale - (target.y - .5) / next;
+    view.scale = next;
+    paint();
+  }
+
+  function localPoint({x, y}) {
+    const rect = viewport.getBoundingClientRect();
+    return {x: (x - rect.left) / rect.width, y: (y - rect.top) / rect.height};
+  }
+
+  function pinch() {
+    const [a, b] = pointers.values();
+    return {
+      distance: Math.hypot(a.x - b.x, a.y - b.y),
+      point: localPoint({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2})
+    };
+  }
+
+  zoomIn.addEventListener('click', () => zoomTo(view.scale * zoomStep));
+  zoomOut.addEventListener('click', () => zoomTo(view.scale / zoomStep));
+  reset.addEventListener('click', () => zoomTo(1));
+
+  viewport.addEventListener('wheel', event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+    const anchor = localPoint({x: event.clientX, y: event.clientY});
+    zoomTo(view.scale * Math.exp(-event.deltaY * unit * .006), anchor);
+  }, {passive: false});
+
+  viewport.addEventListener('keydown', event => {
+    const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+    if (event.key === '+' || event.key === '=') zoomTo(view.scale * zoomStep);
+    else if (event.key === '-') zoomTo(view.scale / zoomStep);
+    else if (event.key === '0') zoomTo(1);
+    else if (view.scale > 1 && Object.hasOwn(directions, event.key)) {
+      const [x, y] = directions[event.key];
+      view.x += x * .1 / view.scale;
+      view.y += y * .1 / view.scale;
+      paint();
+    } else return;
+    event.preventDefault();
+  });
+
+  viewport.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || pointers.size === 2) return;
+    const point = {x: event.clientX, y: event.clientY};
+    if (pointers.size === 0) {
+      dragStart = point;
+      suppressClick = false;
+    } else suppressClick = true;
+    pointers.set(event.pointerId, point);
+    (event.target.closest('button[data-map-stop], button[data-course-action]') ?? viewport).setPointerCapture(event.pointerId);
+  });
+
+  viewport.addEventListener('pointermove', event => {
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+    const before = pointers.size === 2 ? pinch() : null;
+    const point = {x: event.clientX, y: event.clientY};
+    pointers.set(event.pointerId, point);
+    if (before) {
+      const after = pinch();
+      if (before.distance > 0) zoomTo(view.scale * after.distance / before.distance, before.point, after.point);
+      return;
+    }
+    const origin = dragging ? previous : dragStart;
+    if (view.scale === 1 || (!dragging && Math.hypot(point.x - origin.x, point.y - origin.y) < 5)) return;
+    dragging = suppressClick = true;
+    viewport.classList.add('is-dragging');
+    view.x -= (point.x - origin.x) / (viewport.clientWidth * view.scale);
+    view.y -= (point.y - origin.y) / (viewport.clientHeight * view.scale);
+    paint();
+  });
+
+  function endPointer(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    dragStart = pointers.values().next().value;
+    dragging = false;
+    viewport.classList.remove('is-dragging');
+  }
+
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) viewport.addEventListener(event, endPointer);
+  viewport.addEventListener('click', event => {
+    if (suppressClick && event.detail) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    suppressClick = false;
+  }, true);
+  paint();
+}
