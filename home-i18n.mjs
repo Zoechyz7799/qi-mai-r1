@@ -24,7 +24,7 @@ const COPY = {
     eventEntry: 'Makerathon entry',
     eventTrack: 'Going Global',
     inkLabel: "Today's practice",
-    title: 'Loosen up your day<br>with Kanshan.',
+    title: 'Loosen up the day with Kanshan.',
     cta: '60-second break',
     courseLead: 'Or try a full course: ',
     courseSeated: 'Seated · One-Chair Soft Wind',
