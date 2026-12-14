@@ -2,6 +2,47 @@
   display: none;
 }
 
+.home-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 2px 4px;
+  border: 1px solid #dcd8ca;
+  border-radius: 999px;
+  background: #f7f5ef;
+  color: #5f665d;
+  font: 650 12px / 1 var(--home-song, "Songti SC", serif);
+  letter-spacing: 0.04em;
+}
+
+.home-lang-switch button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font: inherit;
+}
+
+.home-lang-switch button.is-active {
+  background: #34493e;
+  color: #f7f5ef;
+}
+
+.home-lang-switch button:focus-visible {
+  outline: 2px solid #34493e;
+  outline-offset: 1px;
+}
+
+.home-lang-sep {
+  opacity: 0.45;
+  padding: 0 1px;
+  user-select: none;
+}
+
 :root {
   --home-paper: #f7f5ef;
   --home-ink: #272c28;
