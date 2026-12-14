@@ -1,0 +1,191 @@
+.home-brand-label {
+  display: none;
+}
+
+:root {
+  --home-paper: #f7f5ef;
+  --home-ink: #272c28;
+  --home-muted: #5f665d;
+  --home-rule: #dcd8ca;
+  --home-green: #34493e;
+  --home-red: #8b3f34;
+  --home-script: "Kaiti SC", STKaiti, KaiTi, "Songti SC", serif;
+  --home-song: "Songti SC", SimSun, "Noto Serif CJK SC", "Noto Serif SC", serif;
+}
+
+#home {
+  color: var(--home-ink);
+}
+
+#home .page-kicker {
+  display: none;
+}
+
+#home .welcome {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+  min-height: clamp(414px, 65svh, 635px);
+  padding: clamp(25px, 5vw, 74px);
+  margin: 0 0 clamp(18px, 3vw, 38px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 66% 51%, #fbf5e7 0%, #fbf5e7c2 47%, transparent 90%);
+  box-shadow: none;
+  font-family: var(--home-song);
+}
+
+#home .home-ink-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 6% 0 0 22%;
+  background: url("assets/workbuddy/home-ink-landscape.png") right bottom / min(100%, 860px) auto no-repeat;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+#home .welcome-copy {
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  z-index: 2;
+}
+
+#home .home-ink-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #8b3f34;
+  font: 700 clamp(15px, 1.65vw, 21px)/1.4 var(--home-script);
+  letter-spacing: .13em;
+  margin: 0 0 clamp(10px, 2vw, 23px);
+}
+#home .home-ink-label::after { content: ""; height: 1px; width: 31px; background: #aa7860; transform: rotate(-2deg); }
+
+#home .welcome h1 {
+  color: #222e25;
+  font: 800 clamp(32px, 5.35vw, 78px)/1.22 var(--home-script);
+  letter-spacing: .012em;
+  white-space: normal;
+  margin: 0 0 clamp(15px, 2.6vw, 30px);
+}
+
+#home #choosePractice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2.4vw, 38px);
+  min-height: 52px;
+  padding: 12px 22px;
+  border-radius: 6px 8px 6px 4px;
+  border-color: var(--home-green);
+  background: var(--home-green);
+  box-shadow: none;
+  color: white;
+  font: 700 clamp(15px, 1.55vw, 21px) / 1.4 var(--home-script);
+}
+
+#home #choosePractice:hover {
+  background: #273b30;
+}
+
+#home .home-arrow {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+}
+
+#home .hero-companion {
+  --home-mascot-size: clamp(185px, 32vw, 405px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+#home .hero-mascot {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: var(--home-mascot-size);
+  height: var(--home-mascot-size);
+  filter: none;
+  z-index: 1;
+}
+
+#home .mascot-pedestal {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 30px;
+  width: calc(var(--home-mascot-size) * 0.57);
+  height: calc(var(--home-mascot-size) * 0.041);
+  border: 0;
+  border-radius: 50%;
+  background: #70725e2d;
+  box-shadow: none;
+}
+
+#home .mascot-pedestal::after {
+  content: none;
+}
+
+#home .avatar-caption {
+  position: relative;
+  inset: auto;
+  padding: 7px 12px 0;
+  color: var(--home-muted);
+  font: 600 15px / 1.6 var(--home-song);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+
+#home .companion-bubble {
+  position: absolute;
+  inset: auto 0 -36px 10%;
+  transform: none;
+  width: auto;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--home-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+#home .companion-bubble::after,
+#home .companion-bubble:empty {
+  display: none;
+}
+
+#home :is(button, a):focus-visible {
+  outline: 2px solid var(--home-green);
+  outline-offset: 4px;
+}
+
+@media (max-width: 720px) {
+  #home .welcome { padding: clamp(18px, 4.6vw, 36px); }
+  #home #choosePractice { gap: 8px; min-height: 44px; padding: 9px 12px; font-size: clamp(13px, 3vw, 17px); }
+  #home .hero-companion { --home-mascot-size: clamp(115px, 32vw, 220px); }
+  #home .mascot-pedestal { bottom: 25px; }
+  #home .avatar-caption { font-size: 13px; }
+  #home .companion-bubble { inset: auto 0 -26px; min-width: 120px; font-size: 11px; }
+}
+@media (max-width: 550px) {
+  #home .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    min-height: 426px;
+    gap: 18px;
+  }
+  #home .welcome h1 { font-size: clamp(30px, 8.4vw, 42px); }
+  #home .hero-companion { --home-mascot-size: clamp(146px, 46vw, 214px); }
+  #home .home-ink-scene { inset: 26% 0 0; background-size: 130% auto; background-position: 64% 88%; }
+}

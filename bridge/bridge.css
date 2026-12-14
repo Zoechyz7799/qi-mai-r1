@@ -1,0 +1,34 @@
+.qs-bridge {
+  --qs-ink: #34493e;
+  --qs-muted: #5f665d;
+  --qs-action: #34493e;
+  --qs-paper: #f7f5ef;
+  --qs-edge: #e4e9df;
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--qs-ink);
+  text-align: left;
+  font-family: inherit;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.qs-bridge[data-scene="back"] { --qs-paper: #f4f7f0; --qs-edge: #d4dfce; }
+.qs-bridge[data-scene="afternoon"] { --qs-paper: #fcf6eb; --qs-edge: #e9dcc6; }
+.qs-bridge *, .qs-bridge *::before, .qs-bridge *::after { box-sizing: border-box; }
+.qs-bridge[hidden], .qs-bridge [hidden] { display: none !important; }
+.qs-bridge .qs-kicker { margin: 0 0 .45rem; color: var(--qs-muted); font-size: 12px; letter-spacing: .08em; font-weight: 600; }
+.qs-bridge .qs-reminder-tip { margin: 0; color: var(--qs-muted); font-size: 14px; line-height: 1.75; }
+.qs-bridge .qs-topic { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; font-size: 13px; }
+.qs-bridge .qs-topic span { color: var(--qs-muted); font-size: 12px; }
+.qs-bridge a { color: var(--qs-action); text-decoration: underline; text-underline-offset: 3px; }
+.qs-bridge :is(a, button, input, textarea):focus-visible { outline: 3px solid #34493e; outline-offset: 3px; }
+#practiceDiary { scroll-margin-block-start: 18px; }
+.qs-reminder { display: flex; align-items: center; gap: 12px; margin-block: 14px; padding: 12px; border: 1px solid var(--qs-edge); border-radius: 14px; background: var(--qs-paper); }
+.qs-bridge .qs-reminder-art { flex: 0 0 74px; }
+.qs-bridge .qs-reminder-art img { width: 100%; height: auto; display: block; border-radius: 10px; }
+.qs-bridge .qs-reminder-copy { min-width: 0; }
+.qs-reminder .qs-kicker { margin-bottom: 3px; }
+.qs-reminder .qs-topic { margin-top: 5px; }
+@media (max-width: 720px) {
+  .qs-bridge .qs-reminder-art { flex-basis: 55px; }
+}
