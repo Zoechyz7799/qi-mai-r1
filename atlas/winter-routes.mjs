@@ -6,33 +6,33 @@ export const winterRoutes = [
     id:'shoulder', color:'#547660',
     points:[[418,405],[390,350],[360,310],[340,270],[400,220],[480,190],[540,170],[580,168]],
     places:[
-      {name:'松肩起点', nameEn:'Shoulder start', art:'60 秒舒展', artEn:'60-sec stretch', label:[500,470], at:0},
-      {name:'肩背舒展', nameEn:'Shoulder stretch', art:'站姿跟练', artEn:'Standing follow-along', label:[500,95], at:7}
+      {name:'松肩起点', nameEn:'Shoulders', art:'60 秒舒展', artEn:'60-sec stretch', label:[500,470], at:0},
+      {name:'肩背舒展', nameEn:'Loosen', art:'站姿跟练', artEn:'Standing', label:[500,95], at:7}
     ]
   },
   {
     id:'legs', color:'#a46543',
     points:[[740,422],[700,380],[650,340],[600,300],[620,240],[680,200],[720,170],[780,200]],
     places:[
-      {name:'腿部起点', nameEn:'Legs start', art:'工间起步', artEn:'Desk-break start', label:[860,490], at:0},
-      {name:'轻提脚跟', nameEn:'Heel lifts', art:'久坐站起', artEn:'Stand from sitting', label:[740,280], at:4},
-      {name:'下肢舒缓', nameEn:'Lower-body ease', art:'站立跟练', artEn:'Standing follow-along', label:[840,150], at:7}
+      {name:'腿部起点', nameEn:'Legs', art:'工间起步', artEn:'Desk break', label:[860,490], at:0},
+      {name:'轻提脚跟', nameEn:'Heel lifts', art:'久坐站起', artEn:'Stand up', label:[740,280], at:4},
+      {name:'下肢舒缓', nameEn:'Ease', art:'站立跟练', artEn:'Standing', label:[840,150], at:7}
     ]
   },
   {
     id:'waist', color:'#597d88',
     points:[[153,373],[180,340],[220,310],[260,290],[300,270],[280,220],[220,160],[180,100]],
     places:[
-      {name:'腰背起点', nameEn:'Back start', art:'一椅松风', artEn:'One-Chair Soft Wind', label:[70,450], at:0},
-      {name:'腰背回正', nameEn:'Back reset', art:'坐姿课程', artEn:'Seated course', label:[95,55], at:7}
+      {name:'腰背起点', nameEn:'Back trail', art:'一椅松风', artEn:'Soft Wind', label:[70,450], at:0},
+      {name:'腰背回正', nameEn:'Back ease', art:'坐姿课程', artEn:'Seated', label:[95,55], at:7}
     ]
   },
   {
     id:'eyes', color:'#92704f',
     points:[[324,281],[380,250],[450,220],[520,180],[580,150],[640,130],[700,120]],
     places:[
-      {name:'护眼起点', nameEn:'Eye-care start', art:'远眺', artEn:'Far gaze', label:[250,230], at:0},
-      {name:'缓步移重', nameEn:'Slow weight shift', art:'平衡练习', artEn:'Balance practice', label:[760,70], at:6, action:'taiji'}
+      {name:'护眼起点', nameEn:'Eye care', art:'远眺', artEn:'Far gaze', label:[250,230], at:0},
+      {name:'缓步移重', nameEn:'Shift', art:'平衡练习', artEn:'Balance', label:[760,70], at:6, action:'taiji'}
     ]
   }
 ].map(route => ({...route, practice:officePractices.find(practice => practice.id === route.id)}));
@@ -58,11 +58,11 @@ export const courseTrail = [
     card:'assets/workbuddy/cards/map-two.webp', x:300, y:295
   },
   {
-    id:'standing-basic', title:'易筋经三势', titleEn:'Yijinjing 3 forms', detail:'站姿基础', detailEn:'Standing basics', action:'standing-basic',
+    id:'standing-basic', title:'易筋经三势', titleEn:'Yijinjing 3', detail:'站姿基础', detailEn:'Standing basics', action:'standing-basic',
     card:'assets/workbuddy/cards/map-three.webp', x:560, y:175
   },
   {
-    id:'standing-full', title:'易筋经十二势', titleEn:'Yijinjing 12 forms', detail:'完整站姿', detailEn:'Full standing set', action:'standing-full',
+    id:'standing-full', title:'易筋经十二势', titleEn:'Yijinjing 12', detail:'完整站姿', detailEn:'Full standing set', action:'standing-full',
     card:'assets/workbuddy/cards/map-master.webp', x:175, y:360
   },
   {

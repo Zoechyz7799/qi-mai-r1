@@ -2,6 +2,23 @@
   display: none;
 }
 
+/* Top-left contest mark: keep 「知乎黑客松」 as the primary signal in both locales. */
+.topbar .event-brand {
+  gap: 10px;
+}
+.topbar .event-brand .zhihu-wordmark {
+  letter-spacing: .04em;
+  font-size: clamp(20px, 2.2vw, 28px);
+  padding-right: 0;
+  white-space: nowrap;
+}
+.topbar .event-brand .event-divider {
+  display: none;
+}
+.topbar .event-brand small {
+  margin-left: 0;
+}
+
 .home-lang-switch {
   display: inline-flex;
   align-items: center;
