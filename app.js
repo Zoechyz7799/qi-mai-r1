@@ -681,8 +681,8 @@
     if(canvas.width!==Math.round(rect.width*dpr)||canvas.height!==Math.round(rect.height*dpr)){canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
     if(!landmarks)return;
-    // 等比 contain，给顶部和脚下留边；不裁掉全身与侧向伸展的手。
-    const ratio=($('video').videoWidth||640)/($('video').videoHeight||480),w=Math.min(rect.width-28,(rect.height-36)*ratio),h=w/ratio,ox=(rect.width-w)/2,oy=(rect.height-h)/2-7;
+    // Match CSS object-fit:contain on the live camera feed so the stick figure lands on the body.
+    const ratio=($('video').videoWidth||640)/($('video').videoHeight||480),w=Math.min(rect.width,rect.height*ratio),h=w/ratio,ox=(rect.width-w)/2,oy=(rect.height-h)/2;
     const point=id=>[ox+(1-landmarks[id].x)*w,oy+landmarks[id].y*h];
     const visible=id=>QimaiCoach.isVisible(landmarks[id]);
     const joints=new Set(feedback?.joints||[]),edges=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
@@ -728,13 +728,19 @@
     }
     lastVideoTime=video.currentTime;lastCaptureAt=now;
     const epoch=observationEpoch,target=currentStep().check,aspect=(video.videoWidth||640)/(video.videoHeight||480);
-    const active=()=>session===s&&s.playing&&s.aiOn&&!s.saving&&!document.hidden&&liveTrack()&&epoch===observationEpoch;
+    // Camera preview stays live while paused; scoring only advances during active practice.
+    const cameraLive=()=>session===s&&s.aiOn&&liveTrack()&&epoch===observationEpoch;
+    const scoring=()=>cameraLive()&&s.playing&&!s.saving&&!document.hidden;
     inferencePending=true;lastInferenceTs=Math.max(now,lastInferenceTs+1);
     (async()=>{
       try{
         const result=await model.detectForVideo(video,lastInferenceTs);
-        if(!active()||performance.now()-now>QimaiCoach.staleMs)return;
+        if(!cameraLive()||performance.now()-now>QimaiCoach.staleMs)return;
         const landmarks=result.landmarks?.[0];lastModelAt=now;lastResultAt=performance.now();
+        if(!scoring()){
+          drawSkeleton(landmarks);
+          return;
+        }
         if(s.officeObserver){
           feedback=s.officeObserver.update(landmarks,now,aspect,!!currentStep().motion);
           drawSkeleton(landmarks);renderObservation();return;
@@ -761,7 +767,7 @@
         renderObservation();
         if(canHold&&!feedback.ready&&feedback.tracking&&!Sound.isSpeaking?.()&&now-feedbackSince>550&&now-lastSpokenFeedback>9500){Sound.speak(feedback.message);lastSpokenFeedback=now;}
       }catch(error){
-        if(!active())return;
+        if(!cameraLive())return;
         if(s.officeObserver&&/webgl|activeTexture|getShaderInfoLog|kGpuService/i.test(String(error?.message??error))){
           model?.close?.();
           model=null;modelPromise=null;
@@ -798,8 +804,8 @@
         if(!s.challenge&&s.phaseElapsed>=currentLesson().duration)completeDailyMove(s,false);
       }
       if(session!==s)return;
-      detect(now);
     }
+    if(s.aiOn)detect(now);
     const lesson=currentLesson(),elapsed=s.stage==='run'?s.phaseElapsed:0;
     const demoElapsed=s.stage==='run'?elapsed:s.stageElapsed<intro?s.stageElapsed*lesson.duration/intro:s.stageElapsed-intro;
     const frame=s.daily.sample(lesson.id,demoElapsed,mode);
@@ -835,7 +841,6 @@
         s.phaseElapsed+=dt;
         if(!s.challenge||s.aiOn||!currentLesson().ai)trackActiveTime(s,Math.min(dt,remaining));
       }
-      if(s.stage!=='closing')detect(now);
       if(s.stage==='run'){
         const gated=checkingPose(s);
         const ready=s.aiOn&&s.hold.complete&&feedback?.ready&&now-lastResultAt<=400&&now-lastModelAt<=QimaiCoach.staleMs;
@@ -844,6 +849,7 @@
         if(elapsed&&(!gated||ready&&cueFinished))advancePhase();
       }
     }
+    if(s.aiOn&&s.stage!=='closing')detect(now);
     if(session!==s)return;
     if(!$('practiceAvatar').hidden){
       const seated=mode==='seated';
@@ -1010,10 +1016,11 @@
   function pausePractice(){
     const s=session;if(!s||!$('focusBreakCompletion').hidden)return;
     if(s.retrySave){s.retrySave=false;s.saving=true;s.playing=true;completeLesson(s);$('pausePractice').textContent='暂停';return;}
-    s.playing=!s.playing;if(!s.playing)checkpoint(s,true);resetHold();feedback=null;drawSkeleton(null);renderObservation();
+    s.playing=!s.playing;if(!s.playing)checkpoint(s,true);resetHold();feedback=null;renderObservation();
     s.officeObserver?.reset();
     $('pausePractice').textContent=s.playing?'暂停':'继续练习';
     syncSeatedShortDemo();
+    // Keep the live camera + pose overlay while paused; only scoring freezes.
     if(s.playing){Sound.start();updatePracticeUI();}else Sound.stop();
   }
   function exitPractice(_event,forFocus=false){
@@ -1152,7 +1159,7 @@
   });
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){checkpoint(session,true);session?.officeObserver?.reset();}
-    if(document.hidden&&session?.playing&&!session.saving){session.playing=false;resetHold();feedback=null;drawSkeleton(null);renderObservation();Sound.stop();$('pausePractice').textContent='继续练习';}
+    if(document.hidden&&session?.playing&&!session.saving){session.playing=false;resetHold();feedback=null;renderObservation();Sound.stop();$('pausePractice').textContent='继续练习';}
     syncSeatedShortDemo();
     if(!document.hidden)drawIdle();
   });
