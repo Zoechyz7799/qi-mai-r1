@@ -58,6 +58,20 @@
 .practice-file-header h1 { font-size: clamp(1.8rem,4vw,2.65rem); }
 .practice-file-links { display: flex; flex-wrap: wrap; gap: 3px 19px; margin-top: 9px; }
 .practice-file-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); text-underline-offset: 4px; }
+.practice-file-zhihu { margin: 10px 0 0; }
+.practice-file-zhihu .button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--green, #365d40);
+  border-radius: 8px;
+  color: var(--green, #365d40);
+  background: transparent;
+  text-decoration: none;
+  font: inherit;
+}
+.practice-file-zhihu .button:hover { background: #f0f6e9; }
 .practice-tools .journal-panel { scroll-margin-block-start: 12px; }
 .practice-tools .journal-panel + .journal-panel { border-top: 1px solid var(--line); }
 .cover :is(#constitution, #practiceDiary, #zhihuAnswers) { padding:clamp(16px,3vw,32px); }

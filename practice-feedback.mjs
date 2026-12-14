@@ -2,6 +2,7 @@ import { mountPracticeRom } from './practice-rom.mjs';
 import { officeLesson, officePose, officePractices } from './office-practice.mjs';
 
 const QUESTION = '此刻肩颈有多紧绷？';
+const POST_LABEL = '此刻肩颈紧绷度';
 const SAFETY = '建议先休息。若选择继续，请做轻柔动作。僵硬明显、持续或伴疼痛时，可以咨询医生。';
 const DEFAULT_SCALE = {low:'完全放松', high:'极度僵硬'};
 const OFFICE_SCALE = {low:'没有不适', high:'非常不舒服'};
@@ -275,10 +276,12 @@ export function createPracticeFeedback(dialog, resultHost) {
     clear();
     if (!Number.isInteger(before)) return;
     const version = reportVersion;
-    const measure = officePractice?.measure ?? '肩颈紧绷度';
+    const measure = officePractice?.measure ?? POST_LABEL;
+    const neckLike = !officePractice || officePractice.id === 'shoulder';
+    const postQuestion = neckLike ? POST_LABEL : (officePractice?.question ?? POST_LABEL);
     const scale = officePractice ? OFFICE_SCALE : DEFAULT_SCALE;
     resultHost.innerHTML = '<div class="quick-result-head"><p class="quick-kicker">练后快测</p>' +
-      '<h2 id="post-question">' + (officePractice?.question ?? QUESTION) + '</h2><p class="quick-baseline">练前 <b>' +
+      '<h2 id="post-question">' + postQuestion + '</h2><p class="quick-baseline">练前 <b>' +
       before + ' 分</b> · 用同一把刻度再选一次。</p></div>' + markup('post', scale) +
       '<p class="quick-change" role="status" hidden></p><p class="quick-safety" hidden>' + (officePractice ? OFFICE_REST : SAFETY) + '</p>' +
       '<p class="quick-vitality">正在计算本次气血养成积分…</p><div class="quick-rom"></div>';
@@ -289,10 +292,16 @@ export function createPracticeFeedback(dialog, resultHost) {
     function compare(after) {
       if (after === lastScore) return;
       lastScore = after;
-      const difference = before - after;
-      const summary = difference > 0 ? '本次' + measure + '下降 ' + difference + ' 分' :
-        difference < 0 ? '本次' + measure + '上升 ' + -difference + ' 分' : '本次' + measure + '持平';
-      change.textContent = summary + '（' + before + ' → ' + after + '）';
+      if (neckLike) {
+        change.textContent = after < before
+          ? '本次紧绷度 ' + before + ' → ' + after + '（即时舒缓）'
+          : '本次紧绷度 ' + before + ' → ' + after;
+      } else {
+        const difference = before - after;
+        const summary = difference > 0 ? '本次' + measure + '下降 ' + difference + ' 分' :
+          difference < 0 ? '本次' + measure + '上升 ' + -difference + ' 分' : '本次' + measure + '持平';
+        change.textContent = summary + '（' + before + ' → ' + after + '）';
+      }
       change.hidden = false;
       warning.hidden = after < 7;
       onScore?.(after);

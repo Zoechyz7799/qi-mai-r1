@@ -1,17 +1,24 @@
 import { claimJourneyRelease, footprintCount, readJourney } from './journey-progress.mjs?v=three-practices';
-import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=three-practices';
-import { practicesPerFootprint } from './winter-routes.mjs';
+import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=trail-path';
+import { courseTrail, practicesPerFootprint } from './winter-routes.mjs';
 
 const routeArt = new URL('./journey-ridges.webp', import.meta.url).href;
 const taiChiArt = new URL('../assets/wuli/kanshan-taiji-ink.png', import.meta.url).href;
 
-export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitName}) {
+function avatarStepFromProgress(unlockedFootprints) {
+  const open = courseTrail.filter(stop => !stop.locked).length;
+  if (!open) return 0;
+  const ratio = unlockedFootprints / Math.max(1, footprintCount);
+  return Math.min(open - 1, Math.max(0, Math.floor(ratio * open + (unlockedFootprints > 0 ? .01 : 0))));
+}
+
+export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfit, outfitName}) {
   host.innerHTML = `
     <div data-journey-content></div>
     <dialog id="journeyReleaseDialog" class="dialog journey-release-dialog" aria-labelledby="journeyReleaseTitle">
       <form method="dialog">
         <span class="journey-stamp" aria-hidden="true">全开</span>
-        <h2 id="journeyReleaseTitle">本周武力全开</h2>
+        <h2 id="journeyReleaseTitle">本周站起来练习</h2>
         <p data-release-summary></p>
         <button class="button primary">收下本周奖励</button>
       </form>
@@ -21,7 +28,7 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
         <button class="dialog-close" type="submit" aria-label="关闭太极拳介绍">×</button>
       </form>
       <header class="taiji-heading">
-        <p>陈家沟</p>
+        <p>参考资料</p>
         <h2 id="taiChiTitle">太极拳</h2>
       </header>
       <img class="taiji-illustration" width="1254" height="1254" alt="刘看山身穿青绿色练功衣，在水墨远山前摆出太极起势">
@@ -38,7 +45,6 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
   const content = host.querySelector('[data-journey-content]');
   const releaseDialog = host.querySelector('#journeyReleaseDialog');
   const taiChiDialog = host.querySelector('#taiChiDialog');
-  const mapView = {scale: 1, x: .5, y: .5};
   let state;
   let selection;
   let readVersion = 0;
@@ -49,27 +55,24 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
     const index = selection ?? activeFootprint;
     const stop = winterFootprints[index];
     const {route} = stop;
-    const {practice, places} = route;
+    const {practice} = route;
     const attempts = footprintProgress[index];
     const reached = attempts === practicesPerFootprint;
     const wardrobeReward = released && outfitName(released.outfit);
     const focus = document.activeElement;
-    const activeStop = focus?.dataset.mapStop;
-    const activePlace = focus?.dataset.mapPlace;
-    const activeAction = focus?.dataset.mapAction;
-    const activeZoom = focus?.dataset.mapZoom;
+    const activeCourse = focus?.dataset.courseAction;
     const activeRoute = focus?.dataset.mapRoute;
-    const restoreMapFocus = focus?.matches('.winter-map-viewport');
-    const stationFocus = activeStop !== undefined &&
-      (activePlace ? '.winter-map-place' : '.winter-map-pin') + '[data-map-stop="' + activeStop + '"]';
+    const activeAction = focus?.dataset.mapAction;
+    const avatarStep = avatarStepFromProgress(unlockedFootprints);
+    const courseLabel = courseTrail[avatarStep]?.title || '山间阶梯';
 
     content.innerHTML = `
       <div class="journey-route">
-        ${renderWinterMap(footprintProgress, nextByPractice, index)}
+        ${renderWinterMap(footprintProgress, nextByPractice, index, avatarStep)}
         ${renderWinterRouteNav(route)}
         <div id="journey-week" class="journey-story">
           <div aria-live="polite" data-map-detail>
-            <h3>${practice.name}<span>${places[0].name} → ${places.at(-1).name}</span></h3>
+            <h3>${practice.name}<span>${courseLabel}</span></h3>
             <div class="journey-move-progress">
               <progress aria-label="第 ${stop.index + 1} 枚脚印进度" value="${attempts}" max="${practicesPerFootprint}"></progress>
               <span data-map-progress>第 ${stop.index + 1} 枚 · ${attempts} / ${practicesPerFootprint} 次</span>
@@ -82,21 +85,19 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
             <button class="journey-link" type="button" data-map-action="practice">练这式 60 秒<span aria-hidden="true"> →</span></button>
           </div>
           ${ready || released ? `<div class="journey-checkpoint-actions">
-            ${ready ? '<button class="button primary" type="button" data-map-action="release">开启武力全开</button>' : ''}
+            ${ready ? '<button class="button primary" type="button" data-map-action="release">开启本周奖励</button>' : ''}
             ${released ? `
               <button class="journey-link" type="button" data-map-action="training">体验全开招式</button>
               ${wardrobeReward ? '<button class="journey-link" type="button" data-map-action="outfit">查看新装扮</button>' : ''}
-              <button class="journey-link" type="button" data-map-action="share">保存全开分享卡</button>` : ''}
+              <button class="journey-link" type="button" data-map-action="share">保存分享卡</button>` : ''}
           </div>` : ''}
         </div>
       </div>`;
 
-    mountWinterMapZoom(content.querySelector('.winter-map'), mapView);
-    const retainedFocus = stationFocus ? content.querySelector(stationFocus) :
+    mountWinterMapZoom();
+    const retainedFocus = activeCourse ? content.querySelector('[data-course-action="' + activeCourse + '"]') :
       activeAction ? content.querySelector('[data-map-action="' + activeAction + '"]') :
-      activeZoom ? content.querySelector('[data-map-zoom="' + activeZoom + '"]') :
-      activeRoute ? content.querySelector('[data-map-route="' + activeRoute + '"]') :
-      restoreMapFocus ? content.querySelector('.winter-map-viewport') : null;
+      activeRoute ? content.querySelector('[data-map-route="' + activeRoute + '"]') : null;
     retainedFocus?.focus({preventScroll: true});
   }
 
@@ -122,28 +123,28 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
     canvas.height = 620;
     const pen = canvas.getContext('2d');
     if (!pen) return;
-    pen.fillStyle = '#f6ecd7';
+    pen.fillStyle = '#f7f5ef';
     pen.fillRect(0, 0, canvas.width, canvas.height);
     const mountains = new Image();
     mountains.src = routeArt;
     await mountains.decode().then(() => {
-      pen.globalAlpha = .82;
+      pen.globalAlpha = .55;
       pen.drawImage(mountains, 0, 355, 1000, 265);
       pen.globalAlpha = 1;
     }).catch(() => {});
-    pen.strokeStyle = '#aa947148';
+    pen.strokeStyle = '#c5d1bf';
     pen.strokeRect(35.5, 35.5, 929, 549);
-    pen.fillStyle = '#615541';
+    pen.fillStyle = '#536357';
     pen.font = '30px sans-serif';
     pen.fillText('看山节律手记 · ' + (released.term ?? term.name), 80, 118);
-    pen.fillStyle = '#27392f';
-    pen.font = 'bold 86px "Kaiti SC", STKaiti, serif';
-    pen.fillText('武力全开', 75, 238);
-    pen.fillStyle = '#994331';
+    pen.fillStyle = '#29392e';
+    pen.font = 'bold 72px "Kaiti SC", STKaiti, serif';
+    pen.fillText('本周站起来', 75, 238);
+    pen.fillStyle = '#4f6b58';
     pen.fillRect(829, 76, 86, 86);
-    pen.fillStyle = '#fff5df';
-    pen.font = 'bold 32px "Kaiti SC", STKaiti, serif';
-    pen.fillText('全开', 840, 129);
+    pen.fillStyle = '#f7f5ef';
+    pen.font = 'bold 28px "Kaiti SC", STKaiti, serif';
+    pen.fillText('站起', 842, 129);
     pen.fillStyle = '#423c2f';
     pen.font = '34px sans-serif';
     pen.fillText((released.place ?? '山间旅程') + ' · 本周跟练 ' + (released.practiceCount ?? practiceCount) + ' 天', 80, 322);
@@ -152,7 +153,7 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = '看山节律手记-本周全开.png';
+      link.download = '看山节律手记-本周站起.png';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     });
@@ -160,8 +161,13 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
 
   content.addEventListener('click', async event => {
     const button = event.target.closest('button');
-    if (!button || !state) return;
-    const {mapStop, mapAction, mapRoute} = button.dataset;
+    if (!button || !state || button.disabled) return;
+    const {mapAction, mapRoute, courseAction} = button.dataset;
+    if (courseAction) {
+      if (courseAction === 'micro') onPractice();
+      else onCourse?.(courseAction);
+      return;
+    }
     if (mapAction === 'taiji') {
       const art = taiChiDialog.querySelector('.taiji-illustration');
       if (!art.hasAttribute('src')) art.src = taiChiArt;
@@ -171,12 +177,6 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
     if (mapRoute) {
       selection = state.nextByPractice[mapRoute];
       render();
-      return;
-    }
-    if (mapStop !== undefined) {
-      selection = Number(mapStop);
-      render();
-      content.querySelector('[data-map-detail]').scrollIntoView({block: 'nearest'});
       return;
     }
     if (mapAction === 'practice') onPractice(winterFootprints[selection ?? state.activeFootprint].route.practice);
@@ -194,17 +194,17 @@ export function mountJourneyMap(host, {onPractice, onTraining, onOutfit, outfitN
       await refresh();
       if (reward && !host.closest('[hidden]') && !document.querySelector('dialog[open]')) {
         releaseDialog.querySelector('[data-release-summary]').textContent =
-          '看山在「' + reward.place + '」全开，解锁了旅程故事、' + outfitName(reward.outfit) + '和分享卡。';
+          '看山在「' + reward.place + '」记下了本周站起，解锁了旅程故事、' + outfitName(reward.outfit) + '和分享卡。';
         releaseDialog.showModal();
       }
     } catch {
-      content.querySelector('[data-map-status]').textContent = '本周全开暂时无法保存，请重试。';
+      content.querySelector('[data-map-status]').textContent = '本周奖励暂时无法保存，请重试。';
     } finally {
       claiming = false;
       button.disabled = false;
     }
   });
-  taiChiDialog.addEventListener('close', () => content.querySelector('[data-map-action="taiji"]')?.focus({preventScroll:true}));
+  taiChiDialog.addEventListener('close', () => content.querySelector('[data-map-action="practice"]')?.focus({preventScroll:true}));
   releaseDialog.addEventListener('close', () => content.querySelector('[data-map-action="training"]')?.focus({preventScroll: true}));
   function updateVisible() {
     if (!document.hidden && !host.closest('[hidden]')) void refresh();
