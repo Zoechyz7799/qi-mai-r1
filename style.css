@@ -109,11 +109,30 @@
 }
 #practice .camera-heading .button { min-height: 40px; padding: 7px 11px; font-size: 13px; }
 #practice .skeleton-stage {
-  height: clamp(180px,30vh,300px);
+  position: relative;
+  height: clamp(220px,36vh,360px);
   border-block: 1px solid #d6ded0;
-  background: radial-gradient(ellipse at 50% 40%, #eff3e8, #faf8ef);
+  background: #1c241f;
+  overflow: hidden;
 }
-#practice #skeleton { display: block; width: 100%; height: 100%; }
+/* Keep the live feed painted (never display:none) so MediaPipe can sample frames. */
+#practice .skeleton-stage .camera-feed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+  background: #1c241f;
+}
+#practice #skeleton {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 #practice .camera-actions { padding: 3px 15px; }
 #practice .camera-actions .text-button { min-height: 40px; font-size: 12px; }
 @media(max-width:950px){
