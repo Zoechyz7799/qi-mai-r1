@@ -7,7 +7,7 @@
     import('./practice-diary.mjs'),import('./wushu/workbuddy-cards.mjs?v=ink-album'),import('./workbuddy-pet.mjs?v=strict-focus'),
     import('./wushu/practice-card-reward.mjs'),import('./journey-training.mjs?v=journey-book'),import('./wuli-stage.mjs?v=home-trail'),
     import('./wushu/form-draw.mjs?v=practice-pace'),import('./focus-timer.mjs?v=strict-entry1'),import('./circle.mjs'),import('./panel-language.mjs?v=wardrobe1'),
-    import('./practice-feedback.mjs?v=office-practice'),import('./atlas/vitality-store.mjs?v=practice-feedback'),import('./atlas/journey-map.mjs?v=three-practices'),import('./health-settings.mjs?v=today-vitality1'),import('./kanshan-wardrobe.mjs?v=2'),
+    import('./practice-feedback.mjs?v=office-practice'),    import('./atlas/vitality-store.mjs?v=practice-feedback'),import('./atlas/journey-map.mjs?v=trail-path'),import('./health-settings.mjs?v=today-vitality1'),import('./kanshan-wardrobe.mjs?v=2'),
     import('./atlas/journey-progress.mjs?v=three-practices'),import('./office-practice.mjs?v=three-practices'),import('./office-camera.mjs')
   ]);
   const practiceFeedback=createPracticeFeedback($('practiceCheckIn'),$('practiceFeedback'));
@@ -65,6 +65,11 @@
   }
   const journeyMap=mountJourneyMap($('journeyMap'),{
     onPractice:startOfficePractice,
+    onCourse:kind=>{
+      if(kind==='seated')startFullCourse('seated');
+      else if(kind==='standing-basic')startPractice(D.lessons.slice(0,3));
+      else if(kind==='standing-full')startFullCourse('standing');
+    },
     onTraining:()=>{
       if(session||requestingPractice||trainingDialog.open||focusTimer.get().phase==='break')return;
       trainingDialog.showModal();
@@ -228,6 +233,10 @@
   }
   function startOfficePractice(practice){
     startPractice(null,false,null,false,'',false,{practice});
+  }
+  function startFullCourse(courseMode){
+    const lessons=courseMode==='standing'?D.lessons:D.seated;
+    startPractice(lessons);
   }
   function render(){
     const state=getState();if(!state) return;
@@ -1041,7 +1050,7 @@
     const r=resultSummary,c=document.createElement('canvas');c.width=900;c.height=900;
     const x=c.getContext('2d');x.fillStyle='#f3f8ff';x.fillRect(0,0,900,900);
     x.strokeStyle='#b8d2ef';x.lineWidth=2;x.strokeRect(35,35,830,830);
-    x.fillStyle='#1773ed';x.font='24px sans-serif';x.fillText('气脉陪练 4.8 · 刘看山陪你舒展',70,105);
+    x.fillStyle='#1773ed';x.font='24px sans-serif';x.fillText('气脉陪练 · 刘看山陪你舒展',70,105);
     x.fillStyle='#294467';x.font='bold 42px sans-serif';x.fillText(r.demo?'动作演示战报':'今天，也给自己一小段时间',70,180);
     x.font='24px sans-serif';x.fillStyle='#7a93b1';x.fillText(r.name+' · '+r.at.toLocaleDateString('zh-CN'),70,235);
     x.fillStyle='#b1904f';x.font='bold 35px sans-serif';x.fillText(r.daily?(r.verified?'日柱三式 · 动作检验已通过':'日柱三式 · 自由跟练'):r.demo?'演示完成':r.completed.length+' 段练习  ·  '+(r.seconds/60).toFixed(1)+' 分钟  ·  '+r.coins+' 金币',70,320);
@@ -1057,7 +1066,7 @@
     x.fillText(r.demo?'演示数据，不计入练习记录。':'角度为本机二维估计。画面不上传，仅供日常健康参考，非医疗诊断。',70,824);
     c.toBlob(blob=>{
       if(!blob){toast('图片生成失败，请重试');return;}
-      const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='气脉陪练4.8-练习战报.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='气脉陪练-练习战报.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
     },'image/png');
   }
   // 所有动态内容均转义，好友口令只作为数据导入。
@@ -1090,6 +1099,15 @@
   seatedShortDemo.addEventListener('playing',()=>showSeatedShortDemo(Boolean(session?.useSeatedShortDemo)));
   seatedShortDemo.addEventListener('error',()=>showSeatedShortDemo(false));
   $('choosePractice').addEventListener('click',()=>startOfficePractice());
+  function bindCourseLink(id,courseMode){
+    $(id)?.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+      event.preventDefault();
+      startFullCourse(courseMode);
+    });
+  }
+  bindCourseLink('homeSeatedCourse','seated');
+  bindCourseLink('homeStandingCourse','standing');
   $('practiceCard').addEventListener('click',()=>{if(cardLesson)startPractice([cardLesson]);});
   $('exitPractice').addEventListener('click',exitPractice);$('pausePractice').addEventListener('click',pausePractice);
   $('completeFocusBreak').addEventListener('click',()=>{
@@ -1174,6 +1192,13 @@
       history.replaceState(history.state,'',route);
       showPageFromUrl(route);
       startPracticeCheckIn();
+    }else if(route.searchParams.get('practice')==='course'){
+      const courseMode=route.searchParams.get('mode')==='standing'?'standing':'seated';
+      route.searchParams.delete('practice');
+      route.searchParams.delete('mode');
+      history.replaceState(history.state,'',route);
+      showPageFromUrl(route);
+      startFullCourse(courseMode);
     }else if(route.searchParams.get('practice')==='daily'){
       const source=route.searchParams.get('from')==='atlas'?'atlas':'home';
       const guided=route.searchParams.get('mode')==='guided';

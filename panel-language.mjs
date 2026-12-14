@@ -91,8 +91,8 @@ const phrases = {
     '時間になりました。まだ座っているなら、カンシャンと今のモードの短い運動をしてみましょう。',
     '알림 시간이 됐어요. 아직 앉아 있다면 칸산과 현재 모드의 짧은 운동을 해 보세요.',
   ],
-  '练前快测 · 60 秒短练': ['Quick check · 60-second break', '事前チェック · 60秒運動', '사전 체크 · 60초 운동'],
-  '进入日柱动作陪练': ['Practice today’s movements', '今日の動作を練習する', '오늘의 동작 연습하기'],
+  '60 秒快练': ['60-second break', '60秒運動', '60초 운동'],
+  '进入今日三式陪练': ['Practice today’s three movements', '今日の三つの動作を練習する', '오늘의 세 동작 연습하기'],
   '当前浏览器无法保存设置，关闭页面后计时设置会丢失。': [
     'Your browser can’t save these settings. Closing the page will clear the timer settings.',
     'ブラウザーに設定を保存できません。ページを閉じるとタイマーの設定が消えます。',

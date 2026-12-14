@@ -93,6 +93,25 @@
   background: #273b30;
 }
 
+#home .home-course-links {
+  margin: 12px 0 0;
+  max-width: 34em;
+  color: #5d6f63;
+  font: 400 clamp(12px, 1.35vw, 14px) / 1.65 var(--home-script, inherit);
+  letter-spacing: .01em;
+}
+
+#home .home-course-links a {
+  color: #3d5346;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+#home .home-course-links a:hover {
+  color: #222e25;
+}
+
 #home .home-arrow {
   flex: 0 0 auto;
   width: 21px;

@@ -3,12 +3,41 @@ import { questions } from './questions.mjs';
 import { readHealthImports, healthImportKey } from '../atlas/health-import.mjs?v=health-journal';
 import { readVitalityRecords, vitalityRecordPrefix } from '../atlas/vitality-store.mjs?v=health-journal';
 import { chineseDate, mountDiaryCalendar } from './diary-calendar.mjs';
+import { prefersSeatedPractice } from '../health-settings.mjs?v=today-vitality1';
 
 const publicDaily = 'https://qimai-peilian-kanshan.moltendhole16.chatgpt.site/?practice=daily';
 const moveLabels = {verified:'观察通过', followed:'已跟练', partial:'练了一部分', unstarted:'未开始'};
 const number = value => Math.max(0, Math.floor(Number(value) || 0));
 const points = note => note.moves.filter(move => move.status === 'verified').length;
 const courseKey = note => note.courseKey || JSON.stringify([note.kind, note.mode, note.moves.map(move => move.id)]);
+const preferenceKey = 'qimai.health-preferences.v1';
+
+export function zhihuSearchUrl(note) {
+  const terms = new Set(['久坐', '肩颈']);
+  const mode = note?.mode || (prefersSeatedPractice() ? 'seated' : '');
+  if (mode === 'seated') terms.add('坐姿');
+  if (mode === 'standing') {
+    terms.add('站姿');
+    terms.add('易筋经');
+  }
+  if (note?.officePractice === 'shoulder' || /肩|颈/.test(note?.title || '') ||
+    note?.moves?.some(move => /肩|颈/.test(move.name || ''))) {
+    terms.add('肩膀酸痛');
+  }
+  if (note?.officePractice === 'eyes' || note?.moves?.some(move => /眼/.test(move.name || ''))) {
+    terms.add('护眼');
+  }
+  if (note?.officePractice === 'waist' || note?.moves?.some(move => /腰|背/.test(move.name || ''))) {
+    terms.add('腰背');
+  }
+  if (note?.officePractice === 'legs' || note?.moves?.some(move => /腿|足|踵/.test(move.name || ''))) {
+    terms.add('腿部放松');
+  }
+  try {
+    if (!mode && localStorage.getItem(preferenceKey) === 'seated') terms.add('坐姿');
+  } catch {}
+  return 'https://www.zhihu.com/search?type=content&q=' + encodeURIComponent([...terms].join(' '));
+}
 
 function duration(value) {
   const seconds = number(value);
@@ -77,6 +106,7 @@ function mergePatch(before = {}, after = {}) {
 
 const template = `
   <header class="qd-heading"><div><h2></h2><p class="qd-summary"></p></div><span class="qd-device"></span></header>
+  <p class="qd-zhihu-search-row"><a class="qd-zhihu-search" target="_blank" rel="noopener noreferrer">去知乎看相关回答</a></p>
   <p class="qd-empty" role="status">正在读取练习记录…</p>
   <details class="qd-empty-topics" hidden><summary>看看可以回答哪些知乎问题</summary><ul></ul></details>
   <div class="qd-body" hidden>
@@ -85,6 +115,7 @@ const template = `
       <div class="qd-date"></div><h3 class="qd-name"></h3>
       <p class="qd-facts"></p>
       <ul class="qd-moves" aria-label="本次动作记录"></ul>
+      <p class="qd-tightness" hidden></p>
       <p class="qd-score"></p><p class="qd-compare"></p>
     </article>
     <div class="qd-writing">
@@ -252,6 +283,21 @@ export function mountDiary(host, {surface = 'journey', entryId = '', scene = ''}
       list.append(row);
     }
     list.hidden = !list.childElementCount;
+    const tightness = find('.qd-tightness');
+    const before = Number.isInteger(note.tightnessBefore) ? note.tightnessBefore : null;
+    const after = Number.isInteger(note.tightnessAfter) ? note.tightnessAfter : null;
+    if (before !== null && after !== null) {
+      tightness.hidden = false;
+      tightness.textContent = after < before
+        ? '本次紧绷度 ' + before + ' → ' + after + '（即时舒缓）'
+        : '本次紧绷度 ' + before + ' → ' + after;
+    } else if (before !== null) {
+      tightness.hidden = false;
+      tightness.textContent = '练前紧绷度 ' + before + ' / 10';
+    } else {
+      tightness.hidden = true;
+      tightness.textContent = '';
+    }
     const score = points(note);
     find('.qd-score').textContent = '本次筋骨值 +' + score + ' · 每通过一式动作观察积 1 分';
     const prior = priorComparable(note, notes);
@@ -276,6 +322,9 @@ export function mountDiary(host, {surface = 'journey', entryId = '', scene = ''}
     if (closed) return;
     const note = current();
     const shownNotes = isCalendar ? notes.filter(entry => entry.date === dateSelected) : notes;
+    const search = find('.qd-zhihu-search');
+    search.href = zhihuSearchUrl(note);
+    search.hidden = isAnswers;
     host.hidden = !isHistory && !note;
     body.hidden = !note;
     empty.hidden = isCalendar || !!note;
