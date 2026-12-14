@@ -51,22 +51,22 @@ export const practicesPerFootprint = 3;
 export const courseTrail = [
   {
     id:'micro', title:'60 秒舒展', detail:'工间快练', action:'micro',
-    card:'assets/workbuddy/cards/one.png', x:430, y:420
+    card:'assets/workbuddy/cards/map-one.webp', x:430, y:420
   },
   {
     id:'seated', title:'一椅松风', detail:'坐姿课程', action:'seated',
-    card:'assets/workbuddy/cards/two.png', x:300, y:295
+    card:'assets/workbuddy/cards/map-two.webp', x:300, y:295
   },
   {
     id:'standing-basic', title:'易筋经三势', detail:'站姿基础', action:'standing-basic',
-    card:'assets/workbuddy/cards/three.png', x:560, y:175
+    card:'assets/workbuddy/cards/map-three.webp', x:560, y:175
   },
   {
     id:'standing-full', title:'易筋经十二势', detail:'完整站姿', action:'standing-full',
-    card:'assets/workbuddy/cards/master.png', x:175, y:360
+    card:'assets/workbuddy/cards/map-master.webp', x:175, y:360
   },
   {
     id:'next', title:'下一程 v2.0', detail:'敬请期待', action:'locked',
-    locked:true, card:'assets/workbuddy/cards/one.png', x:680, y:145
+    locked:true, card:'assets/workbuddy/cards/map-one.webp', x:680, y:145
   }
 ];

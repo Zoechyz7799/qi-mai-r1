@@ -1,5 +1,5 @@
 import { claimJourneyRelease, footprintCount, readJourney } from './journey-progress.mjs?v=three-practices';
-import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=kanshan-cards';
+import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=map-perf';
 import { courseTrail, practicesPerFootprint } from './winter-routes.mjs';
 
 const routeArt = new URL('./journey-ridges.webp', import.meta.url).href;

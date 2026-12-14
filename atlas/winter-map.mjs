@@ -2,7 +2,7 @@ import { courseTrail, practicesPerFootprint, winterFootprints, winterRoutes } fr
 
 const width = 1024;
 const height = 576;
-const mapImage = new URL('./winter-map-art.webp?v=kanshan-cards', import.meta.url).href;
+const mapImage = new URL('./winter-map-art.webp?v=map-perf', import.meta.url).href;
 const maxZoom = 4;
 const zoomStep = 1.35;
 const center = {x: .5, y: .5};
@@ -65,7 +65,8 @@ export function renderWinterMap(progress, nextByPractice, selectedStop, avatarSt
       <div class="winter-map-viewport" tabindex="0" role="region" aria-label="山河养生地图，可缩放和拖动">
         <div class="winter-map-picture">
           <img class="winter-map-art" src="${mapImage}" width="${width}" height="${height}"
-            alt="水墨山河养生图，刘看山招式卡牌标记课程节点" decoding="async" draggable="false">
+            alt="水墨山河养生图，刘看山招式卡牌标记课程节点"
+            fetchpriority="high" decoding="async" draggable="false">
           <svg class="winter-map-trails" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
             ${trailPaths()}
           </svg>
@@ -108,6 +109,7 @@ export function renderWinterRouteNav(selectedRoute) {
 export function mountWinterMapZoom(figure, view) {
   const viewport = figure.querySelector('.winter-map-viewport');
   const picture = figure.querySelector('.winter-map-picture');
+  const art = figure.querySelector('.winter-map-art');
   const controls = figure.querySelector('.winter-map-zoom');
   const readout = controls.querySelector('output');
   const zoomOut = controls.querySelector('[data-map-zoom="out"]');
@@ -117,6 +119,13 @@ export function mountWinterMapZoom(figure, view) {
   let dragStart;
   let dragging = false;
   let suppressClick = false;
+
+  function markArtReady() {
+    art?.classList.add('is-ready');
+  }
+  if (art?.complete && art.naturalWidth) markArtReady();
+  else art?.addEventListener('load', markArtReady, {once: true});
+  art?.addEventListener('error', markArtReady, {once: true});
 
   function paint() {
     const edge = .5 / view.scale;
