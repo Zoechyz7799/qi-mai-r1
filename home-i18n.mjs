@@ -1,4 +1,5 @@
-// Home first-screen zh/en only. Does not touch document lang, journey, practice, or panel voice settings.
+// Home-page zh/en only (same scroll page chrome + #home static copy).
+// Does not change practice pages, archive pages, circle page, or journey-map place copy.
 const STORAGE_KEY = 'qimai.homeLocale';
 const COPY = {
   'zh-CN': {
@@ -15,7 +16,30 @@ const COPY = {
     courseStanding: '站姿·易筋经十二势（端侧 AI 视觉跟练）',
     mascot: '刘看山',
     mascotAria: '和刘看山一起练习，双击立即提醒',
-    switchAria: '首屏语言',
+    switchAria: '首页语言',
+    wardrobe: '服装',
+    wardrobeAria: '查看刘看山的服装',
+    pet: '看山桌宠',
+    strictMode: '严格模式',
+    vitalityAria: '查看今日气血值',
+    vitalityTitle: '今日气血值',
+    journeyTitle: '山间旅程',
+    journeyLead: '节气在走，看山也在走。你每练一次，看山就往山里走一段。',
+    journeyLink: '练习足迹',
+    weekDays: '本周练习日',
+    weekMinutes: '本周跟练分钟',
+    cardCount: '已收集动作卡',
+    dailyNote: '每一次开始，都值得被记住。',
+    navPractice: '今日练习',
+    navFile: '练习档案',
+    navFriends: '好友小圈',
+    navSettings: '设置',
+    openPet: '打开看山桌宠',
+    about: '课程说明与资料来源',
+    localNote: '进度保存在这台设备',
+    mapReset: '复位',
+    mapResetAria: '恢复地图全景',
+    mapZoomAria: '地图缩放',
   },
   en: {
     titleDoc: 'Qimai · Stretch with Kanshan',
@@ -32,6 +56,29 @@ const COPY = {
     mascot: 'Kanshan',
     mascotAria: 'Practice with Kanshan. Double-click for a quick reminder.',
     switchAria: 'Home language',
+    wardrobe: 'Outfits',
+    wardrobeAria: "View Kanshan's outfits",
+    pet: 'Kanshan pet',
+    strictMode: 'Strict mode',
+    vitalityAria: "View today's vitality",
+    vitalityTitle: "Today's vitality",
+    journeyTitle: 'Mountain journey',
+    journeyLead: 'As the seasons move, so does Kanshan. Each practice takes him a little farther into the hills.',
+    journeyLink: 'Practice trail',
+    weekDays: 'Practice days this week',
+    weekMinutes: 'Practice minutes this week',
+    cardCount: 'Move cards collected',
+    dailyNote: 'Every start is worth remembering.',
+    navPractice: "Today's practice",
+    navFile: 'Practice file',
+    navFriends: 'Friends',
+    navSettings: 'Settings',
+    openPet: 'Open Kanshan pet',
+    about: 'Course notes & sources',
+    localNote: 'Progress stays on this device',
+    mapReset: 'Reset',
+    mapResetAria: 'Reset map view',
+    mapZoomAria: 'Map zoom',
   },
 };
 
@@ -49,11 +96,16 @@ function writeLocale(locale) {
   } catch {}
 }
 
+let applying = false;
+
 function applyHomeLocale(locale) {
+  if (applying) return;
   const copy = COPY[locale] || COPY['zh-CN'];
   const root = document.getElementById('home');
   if (!root) return;
 
+  applying = true;
+  try {
   document.title = copy.titleDoc;
 
   for (const node of document.querySelectorAll('[data-home-i18n]')) {
@@ -70,6 +122,25 @@ function applyHomeLocale(locale) {
     if (value != null) node.setAttribute('aria-label', value);
   }
 
+  for (const node of document.querySelectorAll('[data-home-i18n-title]')) {
+    const key = node.getAttribute('data-home-i18n-title');
+    const value = copy[key];
+    if (value != null) node.setAttribute('title', value);
+  }
+
+  const reset = root.querySelector('[data-map-zoom="reset"]');
+  if (reset) {
+    if (reset.textContent !== copy.mapReset) reset.textContent = copy.mapReset;
+    if (reset.getAttribute('aria-label') !== copy.mapResetAria) {
+      reset.setAttribute('aria-label', copy.mapResetAria);
+      reset.setAttribute('title', copy.mapResetAria);
+    }
+  }
+  const zoomGroup = root.querySelector('.winter-map-zoom');
+  if (zoomGroup && zoomGroup.getAttribute('aria-label') !== copy.mapZoomAria) {
+    zoomGroup.setAttribute('aria-label', copy.mapZoomAria);
+  }
+
   const switcher = document.getElementById('homeLangSwitch');
   if (switcher) {
     switcher.setAttribute('aria-label', copy.switchAria);
@@ -81,16 +152,17 @@ function applyHomeLocale(locale) {
   }
 
   root.dataset.homeLocale = locale;
+  } finally {
+    applying = false;
+  }
 }
 
 function mountHomeI18n() {
-  const locale = readLocale();
-  applyHomeLocale(locale);
+  const apply = () => applyHomeLocale(readLocale());
+  apply();
 
   const switcher = document.getElementById('homeLangSwitch');
-  if (!switcher) return;
-
-  switcher.addEventListener('click', (event) => {
+  switcher?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-home-lang]');
     if (!button || !switcher.contains(button)) return;
     const next = button.getAttribute('data-home-lang');
@@ -98,6 +170,22 @@ function mountHomeI18n() {
     writeLocale(next);
     applyHomeLocale(next);
   });
+
+  // Map chrome is rendered asynchronously; refresh once structure appears/changes.
+  const mapHost = document.getElementById('journeyMap');
+  if (mapHost) {
+    let scheduled = false;
+    new MutationObserver(() => {
+      if (applying || scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        apply();
+      });
+    }).observe(mapHost, {childList: true});
+  }
+
+  window.QimaiHomeI18n = {refresh: apply, readLocale};
 }
 
 mountHomeI18n();

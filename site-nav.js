@@ -31,8 +31,11 @@
   close.textContent = '×';
   drawer.prepend(close);
 
+  function homeEnglish() {
+    try { return localStorage.getItem('qimai.homeLocale') === 'en'; } catch { return false; }
+  }
   function labelControls() {
-    const english = document.documentElement.lang.startsWith('en');
+    const english = document.documentElement.lang.startsWith('en') || homeEnglish();
     triggerLabel.textContent=english ? 'Menu' : '导航';
     trigger.setAttribute('aria-label',english ? 'Open navigation' : '展开主导航');
     close.setAttribute('aria-label',english ? 'Close navigation' : '收起主导航');
@@ -42,6 +45,8 @@
   }
   labelControls();
   if (atlasHost) new MutationObserver(labelControls).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  const homePage = document.getElementById('home');
+  if (homePage) new MutationObserver(labelControls).observe(homePage,{attributes:true,attributeFilter:['data-home-locale']});
   const active = drawer.querySelector('.nav.active');
   active?.setAttribute('aria-current','page');
   let open = false;

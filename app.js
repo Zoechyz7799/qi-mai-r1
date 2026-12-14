@@ -320,6 +320,7 @@
     QimaiReminder.setTranslator(panelText);
     syncFocusSettings(focusTimer.get());
     focusTimer.update();
+    window.QimaiHomeI18n?.refresh?.();
   }
   function setSoundSettings(){
     const settings=getState().settings;

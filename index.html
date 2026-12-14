@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="wuli-stage.css?v=wuli-rewards">
 <link rel="preload" as="image" type="image/webp" href="atlas/winter-map-art.webp?v=map-perf">
 <link rel="stylesheet" href="atlas/journey-map.css?v=map-perf">
-<link rel="stylesheet" href="site-nav.css?v=calm-drawer"><script defer src="site-nav.js?v=practice-file"></script>
+<link rel="stylesheet" href="site-nav.css?v=calm-drawer"><script defer src="site-nav.js?v=home-lang2"></script>
 <link rel="stylesheet" href="workbuddy-pet.css?v=pomodoro">
 <link rel="stylesheet" href="focus-timer.css?v=activity-panel">
 <link rel="stylesheet" href="circle.css">
@@ -23,29 +23,29 @@
 <div id="siteNavShell"><aside id="siteDrawer" class="sidebar" aria-label="网站导航">
   <a class="brand" href="./" data-page="home"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg></span><span><span data-home-i18n="brand">气脉陪练</span><small data-home-i18n="brandTag">和刘看山，一起慢慢来</small></span></a>
   <nav aria-label="主导航">
-    <button data-page="home" class="nav active"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>今日练习</button>
-    <a class="nav" href="meridians.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>练习档案</a>
-    <button data-page="circle" class="nav"><svg class="icon" aria-hidden="true"><use href="#i-friends"/></svg>好友小圈</button>
-    <button id="settingsBtn" type="button" class="nav" aria-haspopup="dialog" aria-controls="settingsDialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-panel-text="设置">设置</span></button>
+    <button data-page="home" class="nav active"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span data-home-i18n="navPractice">今日练习</span></button>
+    <a class="nav" href="meridians.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-home-i18n="navFile">练习档案</span></a>
+    <button data-page="circle" class="nav"><svg class="icon" aria-hidden="true"><use href="#i-friends"/></svg><span data-home-i18n="navFriends">好友小圈</span></button>
+    <button id="settingsBtn" type="button" class="nav" aria-haspopup="dialog" aria-controls="settingsDialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-panel-text="设置" data-home-i18n="navSettings">设置</span></button>
   </nav>
-  <div class="sidebar-bottom"><a id="summonPet" class="text-button" href="pet.html" data-workbuddy-pet>打开看山桌宠</a><button id="aboutBtn" class="text-button">课程说明与资料来源</button><span class="local-note">进度保存在这台设备</span></div>
+  <div class="sidebar-bottom"><a id="summonPet" class="text-button" href="pet.html" data-workbuddy-pet data-home-i18n="openPet">打开看山桌宠</a><button id="aboutBtn" class="text-button" data-home-i18n="about">课程说明与资料来源</button><span class="local-note" data-home-i18n="localNote">进度保存在这台设备</span></div>
 </aside></div>
 <div class="workspace">
-  <header class="topbar"><button id="openWardrobe" class="wardrobe-trigger" type="button" aria-haspopup="dialog" aria-controls="wardrobeDialog" aria-label="查看刘看山的服装" data-panel-aria="查看刘看山的服装">
+  <header class="topbar"><button id="openWardrobe" class="wardrobe-trigger" type="button" aria-haspopup="dialog" aria-controls="wardrobeDialog" aria-label="查看刘看山的服装" data-panel-aria="查看刘看山的服装" data-home-i18n-aria="wardrobeAria">
     <span class="kanshan-outfit wardrobe-avatar" aria-hidden="true">
       <img src="assets/workbuddy/kanshan-sway.webp" width="320" height="320" alt="">
       <canvas width="320" height="320" hidden></canvas>
     </span>
-    <span class="wardrobe-trigger-label"><svg class="icon" aria-hidden="true"><use href="#i-wardrobe"/></svg><span data-panel-text="服装">服装</span></span>
+    <span class="wardrobe-trigger-label"><svg class="icon" aria-hidden="true"><use href="#i-wardrobe"/></svg><span data-panel-text="服装" data-home-i18n="wardrobe">服装</span></span>
   </button><div class="event-brand"><span class="zhihu-wordmark">知乎</span><span class="event-divider"></span><span><span data-home-i18n="eventEntry">创客松参赛作品</span><small data-home-i18n="eventTrack">出海赛道</small></span></div><div class="wallet"><div class="topbar-tools">
-    <button id="todayVitality" class="topbar-tool vitality-flame" type="button" popovertarget="todayVitalityPopover" aria-haspopup="dialog" aria-label="查看今日气血值" title="今日气血值">
+    <button id="todayVitality" class="topbar-tool vitality-flame" type="button" popovertarget="todayVitalityPopover" aria-haspopup="dialog" aria-label="查看今日气血值" title="今日气血值" data-home-i18n-aria="vitalityAria" data-home-i18n-title="vitalityTitle">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path fill="#a84832" d="M12.8 1.5c.8 4.2-.8 6.6-3 8.5-.1-1.5-.8-2.5-1.7-3.5C7.9 9.7 4 12 4 15.6c0 4.1 3.3 7.1 7.9 7.1 4.6 0 8.1-3 8.1-7.4 0-3.6-2.2-7.1-4-8.9.3 2-.5 3.2-1.3 4 .5-3.1-.2-6.4-1.9-8.9Z"/>
         <path fill="#e9a075" d="M12.5 12c1 2.3 3.4 3.5 3.4 5.7 0 2-1.8 3.4-3.9 3.4-2.2 0-3.9-1.4-3.9-3.4 0-1.6 1.1-3 2-4-.1 1 .2 1.6.6 2 .6-1 1.6-2.3 1.8-3.7Z"/>
       </svg>
     </button>
-    <a id="compactPetEntry" class="topbar-tool topbar-pet" href="pet.html" lang="zh-CN" data-workbuddy-pet>看山桌宠</a>
-    <button id="quickReminder" type="button" class="icon-button topbar-tool" aria-haspopup="dialog" aria-controls="activityDialog"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-panel-text="严格模式">严格模式</span></button>
+    <a id="compactPetEntry" class="topbar-tool topbar-pet" href="pet.html" lang="zh-CN" data-workbuddy-pet data-home-i18n="pet">看山桌宠</a>
+    <button id="quickReminder" type="button" class="icon-button topbar-tool" aria-haspopup="dialog" aria-controls="activityDialog"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-panel-text="严格模式" data-home-i18n="strictMode">严格模式</span></button>
   </div>
   <div id="homeLangSwitch" class="home-lang-switch" role="group" aria-label="首屏语言">
     <button type="button" data-home-lang="en" aria-pressed="false">EN</button>
@@ -80,14 +80,14 @@
       <section id="homeJourney" class="home-journey" aria-labelledby="homeJourneyTitle">
         <header class="home-journey-heading">
           <div>
-            <h2 id="homeJourneyTitle" tabindex="-1">山间旅程</h2>
-            <p>节气在走，看山也在走。你每练一次，看山就往山里走一段。</p>
+            <h2 id="homeJourneyTitle" tabindex="-1" data-home-i18n="journeyTitle">山间旅程</h2>
+            <p data-home-i18n="journeyLead">节气在走，看山也在走。你每练一次，看山就往山里走一段。</p>
           </div>
-          <a class="journey-link" href="./?page=journey&amp;tab=records" data-page="journey"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>练习足迹</a>
+          <a class="journey-link" href="./?page=journey&amp;tab=records" data-page="journey"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-home-i18n="journeyLink">练习足迹</span></a>
         </header>
         <div id="journeyMap"></div>
       </section>
-      <div class="daily-strip"><div><strong id="weekDays">0</strong><span>本周练习日</span></div><div><strong id="weekMinutes">0</strong><span>本周跟练分钟</span></div><div><strong id="cardCount">0</strong><span>已收集动作卡</span></div><p>每一次开始，都值得被记住。</p></div>
+      <div class="daily-strip"><div><strong id="weekDays">0</strong><span data-home-i18n="weekDays">本周练习日</span></div><div><strong id="weekMinutes">0</strong><span data-home-i18n="weekMinutes">本周跟练分钟</span></div><div><strong id="cardCount">0</strong><span data-home-i18n="cardCount">已收集动作卡</span></div><p data-home-i18n="dailyNote">每一次开始，都值得被记住。</p></div>
     </section>
     <section id="journey" class="page" hidden aria-labelledby="journeyTitle">
       <header class="journey-header">
@@ -332,6 +332,6 @@
 </dialog>
 <dialog id="aboutDialog" class="dialog"><button class="dialog-close" data-close="aboutDialog" aria-label="关闭课程说明">×</button><h2>这一次，怎样练得更从容</h2><p>本作品为知乎创客松出海赛道参赛原型。刘看山形象与动态素材基于知乎黑客松官方刘看山 IP 素材制作，练习动画在该形象基础上制作。</p><p>站姿课程按易筋经十二势顺序编排，使用角色动画展示主要动作路径。坐姿课程是上半身改编练习。当前课程采用统一教学节奏，完整动作细节请结合下方教学资料学习。</p><p>AI 反馈逐步观察十二势的手臂、腿部与躯干要点；复杂动作需按提示调整镜头角度，遮挡或三维信息不清时不判定通关。掌形、用力与完整功法标准不由摄像头判定。动画示意、呼吸提示和图像反馈都需要按自己的舒适范围使用。身体不适时可随时停止。</p><p>金币来自完成练习。动作卡记录跟练次数和 AI 观察达标次数。好友榜使用手动交换的战报。</p><div id="sources"></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="tracking-config.js"></script><script src="courses.js?v=practice-pace"></script><script src="motion.js"></script><script src="video-reference.js"></script><script src="progress.js?v=practice-pace"></script><script src="companion.js?v=office-practice"></script><script src="voice-clips.js"></script><script src="practice-voice.js?v=1"></script><script src="voice-locales.js?v=practice-pace"></script><script src="sound.js?v=practice-pace"></script><script src="coach.js"></script><script src="reminder.js?v=wardrobe-dialog1"></script><script src="tracker.js?v=office-camera"></script><script src="daily-evaluator.js"></script><script src="app.js?v=map-perf"></script><script type="module" src="bridge/home.mjs?v=practice-tools"></script>
-<script type="module" src="home-i18n.mjs?v=home-lang1"></script>
+<script src="tracking-config.js"></script><script src="courses.js?v=practice-pace"></script><script src="motion.js"></script><script src="video-reference.js"></script><script src="progress.js?v=practice-pace"></script><script src="companion.js?v=office-practice"></script><script src="voice-clips.js"></script><script src="practice-voice.js?v=1"></script><script src="voice-locales.js?v=practice-pace"></script><script src="sound.js?v=practice-pace"></script><script src="coach.js"></script><script src="reminder.js?v=wardrobe-dialog1"></script><script src="tracker.js?v=office-camera"></script><script src="daily-evaluator.js"></script><script src="app.js?v=home-lang2"></script><script type="module" src="bridge/home.mjs?v=practice-tools"></script>
+<script type="module" src="home-i18n.mjs?v=home-lang3"></script>
 </body></html>
