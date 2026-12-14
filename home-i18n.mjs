@@ -1,5 +1,5 @@
-// Home-page zh/en only (same scroll page chrome + #home static copy).
-// Does not change practice pages, archive pages, circle page, or journey-map place copy.
+// Home-page zh/en only (same scroll page chrome + #home static copy + winter-map labels).
+// Does not change practice pages, archive pages, or circle page.
 const STORAGE_KEY = 'qimai.homeLocale';
 const COPY = {
   'zh-CN': {
@@ -40,6 +40,10 @@ const COPY = {
     mapReset: '复位',
     mapResetAria: '恢复地图全景',
     mapZoomAria: '地图缩放',
+    mapZoomIn: '放大地图',
+    mapZoomOut: '缩小地图',
+    mapZoomRatio: '地图缩放比',
+    mapCardsAria: '刘看山招式卡牌节点',
   },
   en: {
     titleDoc: 'Qimai · Stretch with Kanshan',
@@ -79,6 +83,10 @@ const COPY = {
     mapReset: 'Reset',
     mapResetAria: 'Reset map view',
     mapZoomAria: 'Map zoom',
+    mapZoomIn: 'Zoom in',
+    mapZoomOut: 'Zoom out',
+    mapZoomRatio: 'Map zoom level',
+    mapCardsAria: 'Kanshan course cards',
   },
 };
 
@@ -97,6 +105,61 @@ function writeLocale(locale) {
 }
 
 let applying = false;
+
+function localeField(node, base, locale) {
+  return node.getAttribute('data-' + base + '-' + (locale === 'en' ? 'en' : 'zh'));
+}
+
+function applyMapLabels(root, locale) {
+  for (const place of root.querySelectorAll('.winter-map-place')) {
+    const name = localeField(place, 'label', locale);
+    const art = localeField(place, 'art', locale);
+    const strong = place.querySelector('strong');
+    const span = place.querySelector('span');
+    if (strong && name != null) strong.textContent = name;
+    if (span && art != null) span.textContent = art;
+  }
+
+  for (const card of root.querySelectorAll('.winter-map-card')) {
+    const title = localeField(card, 'title', locale);
+    const detail = localeField(card, 'detail', locale);
+    const locked = localeField(card, 'locked-label', locale) || '';
+    const strong = card.querySelector('.winter-map-card-label strong');
+    const small = card.querySelector('.winter-map-card-label small');
+    if (strong && title != null) strong.textContent = title;
+    if (small && detail != null) small.textContent = detail;
+    if (title != null) card.setAttribute('aria-label', title + locked);
+  }
+
+  for (const button of root.querySelectorAll('.winter-route-nav [data-map-route]')) {
+    const label = localeField(button, 'label', locale);
+    if (label != null) button.textContent = label;
+  }
+
+  const routeNav = root.querySelector('.winter-route-nav');
+  if (routeNav) {
+    const aria = localeField(routeNav, 'route-nav-aria', locale);
+    if (aria != null) routeNav.setAttribute('aria-label', aria);
+  }
+
+  const viewport = root.querySelector('.winter-map-viewport');
+  if (viewport) {
+    const aria = localeField(viewport, 'map-region', locale);
+    if (aria != null) viewport.setAttribute('aria-label', aria);
+  }
+
+  const art = root.querySelector('.winter-map-art');
+  if (art) {
+    const alt = localeField(art, 'alt', locale);
+    if (alt != null) art.setAttribute('alt', alt);
+  }
+
+  const cards = root.querySelector('.winter-map-cards');
+  if (cards) {
+    const copy = COPY[locale] || COPY['zh-CN'];
+    cards.setAttribute('aria-label', copy.mapCardsAria);
+  }
+}
 
 function applyHomeLocale(locale) {
   if (applying) return;
@@ -140,6 +203,20 @@ function applyHomeLocale(locale) {
   if (zoomGroup && zoomGroup.getAttribute('aria-label') !== copy.mapZoomAria) {
     zoomGroup.setAttribute('aria-label', copy.mapZoomAria);
   }
+  const zoomIn = root.querySelector('[data-map-zoom="in"]');
+  if (zoomIn) {
+    zoomIn.setAttribute('aria-label', copy.mapZoomIn);
+    zoomIn.setAttribute('title', copy.mapZoomIn);
+  }
+  const zoomOut = root.querySelector('[data-map-zoom="out"]');
+  if (zoomOut) {
+    zoomOut.setAttribute('aria-label', copy.mapZoomOut);
+    zoomOut.setAttribute('title', copy.mapZoomOut);
+  }
+  const zoomRatio = zoomGroup?.querySelector('output');
+  if (zoomRatio) zoomRatio.setAttribute('aria-label', copy.mapZoomRatio);
+
+  applyMapLabels(root, locale);
 
   const switcher = document.getElementById('homeLangSwitch');
   if (switcher) {
@@ -171,7 +248,7 @@ function mountHomeI18n() {
     applyHomeLocale(next);
   });
 
-  // Map chrome is rendered asynchronously; refresh once structure appears/changes.
+  // Map chrome is rendered asynchronously; refresh when structure appears/changes.
   const mapHost = document.getElementById('journeyMap');
   if (mapHost) {
     let scheduled = false;
@@ -182,7 +259,7 @@ function mountHomeI18n() {
         scheduled = false;
         apply();
       });
-    }).observe(mapHost, {childList: true});
+    }).observe(mapHost, {childList: true, subtree: true});
   }
 
   window.QimaiHomeI18n = {refresh: apply, readLocale};

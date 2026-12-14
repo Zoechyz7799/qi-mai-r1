@@ -24,7 +24,9 @@ function locationButtons(selectedPlace) {
         'tabindex="-1" aria-pressed="' + (place === selectedPlace) + '"';
       return `
         <button class="winter-map-place" type="button"
-          data-map-stop="${start + place.at}" data-map-place="${place.name}" ${action}
+          data-map-stop="${start + place.at}" data-map-place="${place.name}"
+          data-label-zh="${place.name}" data-label-en="${place.nameEn || place.name}"
+          data-art-zh="${place.art}" data-art-en="${place.artEn || place.art}" ${action}
           style="${position(...place.label)}">
           <strong>${place.name}</strong><span>${place.art}</span>
         </button>`;
@@ -43,6 +45,9 @@ function courseCards(avatarStep) {
         ${locked ? 'disabled aria-disabled="true"' : `data-course-action="${stop.action}"`}
         aria-current="${current ? 'step' : 'false'}"
         aria-label="${stop.title}${locked ? '，尚未开放' : ''}"
+        data-title-zh="${stop.title}" data-title-en="${stop.titleEn || stop.title}"
+        data-detail-zh="${stop.detail}" data-detail-en="${stop.detailEn || stop.detail}"
+        data-locked-label-zh="${locked ? '，尚未开放' : ''}" data-locked-label-en="${locked ? ', locked' : ''}"
         style="${position(stop.x, stop.y)}">
         <img src="${stop.card}" width="720" height="1080" alt="" decoding="async" draggable="false">
         <span class="winter-map-card-label">
@@ -62,10 +67,13 @@ export function renderWinterMap(progress, nextByPractice, selectedStop, avatarSt
   const selectedPlace = winterFootprints[selectedStop].place;
   return `
     <figure class="winter-map">
-      <div class="winter-map-viewport" tabindex="0" role="region" aria-label="山河养生地图，可缩放和拖动">
+      <div class="winter-map-viewport" tabindex="0" role="region" aria-label="山河养生地图，可缩放和拖动"
+        data-map-region-zh="山河养生地图，可缩放和拖动" data-map-region-en="Stretch map — pinch or drag to explore">
         <div class="winter-map-picture">
           <img class="winter-map-art" src="${mapImage}" width="${width}" height="${height}"
             alt="水墨山河养生图，刘看山招式卡牌标记课程节点"
+            data-alt-zh="水墨山河养生图，刘看山招式卡牌标记课程节点"
+            data-alt-en="Ink landscape map with Kanshan course cards"
             fetchpriority="high" decoding="async" draggable="false">
           <svg class="winter-map-trails" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
             ${trailPaths()}
@@ -99,10 +107,21 @@ export function renderWinterMap(progress, nextByPractice, selectedStop, avatarSt
     </figure>`;
 }
 
+const practiceLabels = {
+  shoulder: {zh: '松肩调息', en: 'Shoulder ease'},
+  legs: {zh: '轻提脚跟', en: 'Heel lifts'},
+  waist: {zh: '腰背回正', en: 'Back reset'},
+  eyes: {zh: '眨眼远眺', en: 'Blink & gaze'},
+};
+
 export function renderWinterRouteNav(selectedRoute) {
-  return `<div class="winter-route-nav" role="group" aria-label="选择招式路线">
-    ${winterRoutes.map(route => `<button type="button" data-map-route="${route.id}" aria-pressed="${route === selectedRoute}"
-      style="--route-ink:${route.color}">${route.practice.name}</button>`).join('')}
+  return `<div class="winter-route-nav" role="group" aria-label="选择招式路线" data-route-nav-aria-zh="选择招式路线" data-route-nav-aria-en="Choose a stretch route">
+    ${winterRoutes.map(route => {
+      const label = practiceLabels[route.id] || {zh: route.practice.name, en: route.practice.name};
+      return `<button type="button" data-map-route="${route.id}" aria-pressed="${route === selectedRoute}"
+      data-label-zh="${label.zh}" data-label-en="${label.en}"
+      style="--route-ink:${route.color}">${label.zh}</button>`;
+    }).join('')}
   </div>`;
 }
 
