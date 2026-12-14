@@ -7,7 +7,7 @@
     import('./practice-diary.mjs'),import('./wushu/workbuddy-cards.mjs?v=ink-album'),import('./workbuddy-pet.mjs?v=strict-focus'),
     import('./wushu/practice-card-reward.mjs'),import('./journey-training.mjs?v=journey-book'),import('./wuli-stage.mjs?v=home-trail'),
     import('./wushu/form-draw.mjs?v=practice-pace'),import('./focus-timer.mjs?v=strict-entry1'),import('./circle.mjs'),import('./panel-language.mjs?v=wardrobe1'),
-    import('./practice-feedback.mjs?v=office-practice'),    import('./atlas/vitality-store.mjs?v=practice-feedback'),import('./atlas/journey-map.mjs?v=kanshan-cards'),import('./health-settings.mjs?v=today-vitality1'),import('./kanshan-wardrobe.mjs?v=2'),
+    import('./practice-feedback.mjs?v=office-practice'),    import('./atlas/vitality-store.mjs?v=practice-feedback'),import('./atlas/journey-map.mjs?v=map-perf'),import('./health-settings.mjs?v=today-vitality1'),import('./kanshan-wardrobe.mjs?v=2'),
     import('./atlas/journey-progress.mjs?v=three-practices'),import('./office-practice.mjs?v=three-practices'),import('./office-camera.mjs')
   ]);
   const practiceFeedback=createPracticeFeedback($('practiceCheckIn'),$('practiceFeedback'));
