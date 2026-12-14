@@ -1,4 +1,4 @@
-import { courseTrail, practicesPerFootprint, winterFootprints, winterRoutes } from './winter-routes.mjs';
+import { courseTrail, practicesPerFootprint, winterFootprints, winterRoutes } from './winter-routes.mjs?v=en-label-lag2';
 
 const width = 1024;
 const height = 576;
@@ -49,7 +49,7 @@ function courseCards(avatarStep) {
         data-detail-zh="${stop.detail}" data-detail-en="${stop.detailEn || stop.detail}"
         data-locked-label-zh="${locked ? '，尚未开放' : ''}" data-locked-label-en="${locked ? ', locked' : ''}"
         style="${position(stop.x, stop.y)}">
-        <img src="${stop.card}" width="720" height="1080" alt="" decoding="async" draggable="false">
+        <img src="${stop.card}" width="96" height="144" alt="" decoding="async" loading="lazy" draggable="false">
         <span class="winter-map-card-label">
           <strong>${stop.title}</strong>
           <small>${stop.detail}</small>
@@ -84,12 +84,13 @@ export function renderWinterMap(progress, nextByPractice, selectedStop, avatarSt
             const next = stop === nextByPractice[route.id] && !reached;
             const selected = stop === selectedStop;
             const title = route.practice.name + ' · 第 ' + (index + 1) + ' 枚脚印 · ' + count + ' / ' + practicesPerFootprint + ' 次';
-            const marker = reached ? '✓' : index === 0 ? '起' : selected ? index + 1 : '';
+            const markerZh = reached ? '✓' : index === 0 ? '起' : selected ? String(index + 1) : '';
+            const markerEn = reached ? '✓' : index === 0 ? 'S' : selected ? String(index + 1) : '';
             return `<button class="winter-map-pin${reached ? ' is-reached' : ''}${next ? ' is-next' : ''}${count > 0 && !reached ? ' is-progressing' : ''}${index === 0 ? ' is-start' : ''}"
               type="button" tabindex="${selected ? 0 : -1}" data-map-stop="${stop}" data-office-practice="${route.id}" data-map-attempts="${count}"
               style="${position(x,y)};--route-ink:${route.color};--pin-fill:${count / practicesPerFootprint * 100}%"
               aria-label="${title}" title="${title}" aria-pressed="${selected}" ${next ? 'aria-current="step"' : ''}>
-              <span aria-hidden="true">${marker}</span>
+              <span aria-hidden="true" data-marker-zh="${markerZh}" data-marker-en="${markerEn}">${markerZh}</span>
             </button>`;
           }).join('')}
           ${locationButtons(selectedPlace)}
@@ -107,10 +108,10 @@ export function renderWinterMap(progress, nextByPractice, selectedStop, avatarSt
     </figure>`;
 }
 
-const practiceLabels = {
+export const practiceLabels = {
   shoulder: {zh: '松肩调息', en: 'Shoulder ease'},
   legs: {zh: '轻提脚跟', en: 'Heel lifts'},
-  waist: {zh: '腰背回正', en: 'Back reset'},
+  waist: {zh: '腰背回正', en: 'Back ease'},
   eyes: {zh: '眨眼远眺', en: 'Blink & gaze'},
 };
 
@@ -138,6 +139,8 @@ export function mountWinterMapZoom(figure, view) {
   let dragStart;
   let dragging = false;
   let suppressClick = false;
+  let paintFrame = 0;
+  let liveScale = view.scale;
 
   function markArtReady() {
     art?.classList.add('is-ready');
@@ -146,17 +149,25 @@ export function mountWinterMapZoom(figure, view) {
   else art?.addEventListener('load', markArtReady, {once: true});
   art?.addEventListener('error', markArtReady, {once: true});
 
-  function paint() {
+  function paintNow() {
+    paintFrame = 0;
     const edge = .5 / view.scale;
     view.x = clamp(view.x, edge, 1 - edge);
     view.y = clamp(view.y, edge, 1 - edge);
     picture.style.setProperty('--map-scale', view.scale);
     picture.style.setProperty('--map-x', (.5 - view.x * view.scale) * 100 + '%');
     picture.style.setProperty('--map-y', (.5 - view.y * view.scale) * 100 + '%');
-    viewport.dataset.zoomed = String(view.scale > 1);
+    const zoomed = view.scale > 1;
+    if ((liveScale > 1) !== zoomed) viewport.dataset.zoomed = String(zoomed);
+    liveScale = view.scale;
     readout.value = Math.round(view.scale * 100) + '%';
     zoomOut.disabled = reset.disabled = view.scale === 1;
     zoomIn.disabled = view.scale === maxZoom;
+  }
+
+  function paint() {
+    if (paintFrame) return;
+    paintFrame = requestAnimationFrame(paintNow);
   }
 
   function zoomTo(scale, anchor = center, target = anchor) {

@@ -6,7 +6,7 @@ const COPY = {
     titleDoc: '气脉陪练 · 刘看山陪你舒展',
     brand: '气脉陪练',
     brandTag: '和刘看山，一起慢慢来',
-    eventEntry: '创客松参赛作品',
+    eventBrand: '知乎黑客松',
     eventTrack: '出海赛道',
     inkLabel: '今日练习',
     title: '和看山一起，<br>把日子练松一点。',
@@ -49,7 +49,7 @@ const COPY = {
     titleDoc: 'Qimai · Stretch with Kanshan',
     brand: 'Qimai',
     brandTag: 'Take it easy with Kanshan',
-    eventEntry: 'Makerathon entry',
+    eventBrand: '知乎黑客松',
     eventTrack: 'Going Global',
     inkLabel: "Today's practice",
     title: 'Loosen up the day with Kanshan.',
@@ -110,30 +110,33 @@ function localeField(node, base, locale) {
   return node.getAttribute('data-' + base + '-' + (locale === 'en' ? 'en' : 'zh'));
 }
 
+function setText(node, value) {
+  if (node && value != null && node.textContent !== value) node.textContent = value;
+}
+
 function applyMapLabels(root, locale) {
   for (const place of root.querySelectorAll('.winter-map-place')) {
     const name = localeField(place, 'label', locale);
     const art = localeField(place, 'art', locale);
-    const strong = place.querySelector('strong');
-    const span = place.querySelector('span');
-    if (strong && name != null) strong.textContent = name;
-    if (span && art != null) span.textContent = art;
+    setText(place.querySelector('strong'), name);
+    setText(place.querySelector('span'), art);
+  }
+
+  for (const marker of root.querySelectorAll('.winter-map-pin [data-marker-zh]')) {
+    setText(marker, localeField(marker, 'marker', locale));
   }
 
   for (const card of root.querySelectorAll('.winter-map-card')) {
     const title = localeField(card, 'title', locale);
     const detail = localeField(card, 'detail', locale);
     const locked = localeField(card, 'locked-label', locale) || '';
-    const strong = card.querySelector('.winter-map-card-label strong');
-    const small = card.querySelector('.winter-map-card-label small');
-    if (strong && title != null) strong.textContent = title;
-    if (small && detail != null) small.textContent = detail;
+    setText(card.querySelector('.winter-map-card-label strong'), title);
+    setText(card.querySelector('.winter-map-card-label small'), detail);
     if (title != null) card.setAttribute('aria-label', title + locked);
   }
 
   for (const button of root.querySelectorAll('.winter-route-nav [data-map-route]')) {
-    const label = localeField(button, 'label', locale);
-    if (label != null) button.textContent = label;
+    setText(button, localeField(button, 'label', locale));
   }
 
   const routeNav = root.querySelector('.winter-route-nav');
@@ -158,6 +161,33 @@ function applyMapLabels(root, locale) {
   if (cards) {
     const copy = COPY[locale] || COPY['zh-CN'];
     cards.setAttribute('aria-label', copy.mapCardsAria);
+  }
+
+  const story = root.querySelector('#journey-week');
+  if (!story) return;
+
+  const practiceTitle = story.querySelector('[data-practice-zh]');
+  const courseTitle = story.querySelector('[data-course-zh]');
+  setText(practiceTitle, localeField(practiceTitle, 'practice', locale));
+  setText(courseTitle, localeField(courseTitle, 'course', locale));
+
+  const progress = story.querySelector('[data-map-progress]');
+  setText(progress, localeField(progress, 'progress', locale));
+  const progressBar = story.querySelector('progress');
+  const progressAria = localeField(progressBar, 'progress-aria', locale);
+  if (progressBar && progressAria != null) progressBar.setAttribute('aria-label', progressAria);
+
+  const unlock = story.querySelector('[data-map-unlock]');
+  setText(unlock, localeField(unlock, 'unlock', locale));
+  const total = story.querySelector('.journey-story-unlock');
+  setText(total, localeField(total, 'total', locale));
+
+  const practiceCta = story.querySelector('[data-practice-cta-zh]');
+  setText(practiceCta, localeField(practiceCta, 'practice-cta', locale));
+
+  for (const [action, base] of [['release', 'release'], ['training', 'training'], ['outfit', 'outfit'], ['share', 'share']]) {
+    const button = story.querySelector(`[data-map-action="${action}"]`);
+    setText(button, localeField(button, base, locale));
   }
 }
 
@@ -229,6 +259,14 @@ function applyHomeLocale(locale) {
   }
 
   root.dataset.homeLocale = locale;
+
+  // Keep the edge drawer label in sync even if its observer missed the dataset write.
+  const navEdge = document.querySelector('#navEdge .nav-edge-label');
+  if (navEdge) navEdge.textContent = locale === 'en' ? 'Menu' : '导航';
+  const navTrigger = document.getElementById('navEdge');
+  if (navTrigger) {
+    navTrigger.setAttribute('aria-label', locale === 'en' ? 'Open navigation' : '展开主导航');
+  }
   } finally {
     applying = false;
   }
@@ -248,7 +286,7 @@ function mountHomeI18n() {
     applyHomeLocale(next);
   });
 
-  // Map chrome is rendered asynchronously; refresh when structure appears/changes.
+  // Map chrome is rebuilt via innerHTML; avoid subtree observers (zoom paint mutates datasets).
   const mapHost = document.getElementById('journeyMap');
   if (mapHost) {
     let scheduled = false;
@@ -259,7 +297,7 @@ function mountHomeI18n() {
         scheduled = false;
         apply();
       });
-    }).observe(mapHost, {childList: true, subtree: true});
+    }).observe(mapHost, {childList: true});
   }
 
   window.QimaiHomeI18n = {refresh: apply, readLocale};

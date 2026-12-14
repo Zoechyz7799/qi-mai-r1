@@ -1,6 +1,6 @@
 import { claimJourneyRelease, footprintCount, readJourney } from './journey-progress.mjs?v=three-practices';
-import { mountWinterMapZoom, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=map-labels';
-import { courseTrail, practicesPerFootprint } from './winter-routes.mjs?v=map-labels';
+import { mountWinterMapZoom, practiceLabels, renderWinterMap, renderWinterRouteNav, winterFootprints } from './winter-map.mjs?v=en-label-lag2';
+import { courseTrail, practicesPerFootprint } from './winter-routes.mjs?v=en-label-lag2';
 
 const routeArt = new URL('./journey-ridges.webp', import.meta.url).href;
 const taiChiArt = new URL('../assets/wuli/kanshan-taiji-ink.png', import.meta.url).href;
@@ -71,7 +71,15 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
     const stationFocus = activeStop !== undefined &&
       (activePlace ? '.winter-map-place' : '.winter-map-pin') + '[data-map-stop="' + activeStop + '"]';
     const avatarStep = avatarStepFromProgress(unlockedFootprints);
-    const courseLabel = courseTrail[avatarStep]?.title || places[0].name;
+    const course = courseTrail[avatarStep];
+    const labels = practiceLabels[route.id] || {zh: practice.name, en: practice.name};
+    const stopNo = stop.index + 1;
+    const progressZh = `第 ${stopNo} 枚 · ${attempts} / ${practicesPerFootprint} 次`;
+    const progressEn = `Stop ${stopNo} · ${attempts} / ${practicesPerFootprint}`;
+    const unlockZh = reached ? '这枚脚印已点亮。' : '每次练满 60 秒，完成 3 次点亮。';
+    const unlockEn = reached ? 'This footprint is lit.' : 'Practice 60 seconds each time. Light it after 3 rounds.';
+    const totalZh = `全图已点亮 ${unlockedFootprints} / ${footprintCount} 枚`;
+    const totalEn = `Map lit ${unlockedFootprints} / ${footprintCount}`;
 
     content.innerHTML = `
       <div class="journey-route">
@@ -79,24 +87,24 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
         ${renderWinterRouteNav(route)}
         <div id="journey-week" class="journey-story">
           <div aria-live="polite" data-map-detail>
-            <h3>${practice.name}<span>${courseLabel}</span></h3>
+            <h3><span data-practice-zh="${labels.zh}" data-practice-en="${labels.en}">${labels.zh}</span><span data-course-zh="${course?.title || places[0].name}" data-course-en="${course?.titleEn || places[0].nameEn || places[0].name}">${course?.title || places[0].name}</span></h3>
             <div class="journey-move-progress">
-              <progress aria-label="第 ${stop.index + 1} 枚脚印进度" value="${attempts}" max="${practicesPerFootprint}"></progress>
-              <span data-map-progress>第 ${stop.index + 1} 枚 · ${attempts} / ${practicesPerFootprint} 次</span>
+              <progress data-progress-aria-zh="第 ${stopNo} 枚脚印进度" data-progress-aria-en="Footprint ${stopNo} progress" aria-label="第 ${stopNo} 枚脚印进度" value="${attempts}" max="${practicesPerFootprint}"></progress>
+              <span data-map-progress data-progress-zh="${progressZh}" data-progress-en="${progressEn}">${progressZh}</span>
             </div>
-            <p data-map-unlock>${reached ? '这枚脚印已点亮。' : '每次练满 60 秒，完成 3 次点亮。'}</p>
-            <p class="journey-story-unlock">全图已点亮 ${unlockedFootprints} / ${footprintCount} 枚</p>
+            <p data-map-unlock data-unlock-zh="${unlockZh}" data-unlock-en="${unlockEn}">${unlockZh}</p>
+            <p class="journey-story-unlock" data-total-zh="${totalZh}" data-total-en="${totalEn}">${totalZh}</p>
             <p data-map-status role="status"></p>
           </div>
           <div class="journey-story-actions">
-            <button class="journey-link" type="button" data-map-action="practice">练这式 60 秒<span aria-hidden="true"> →</span></button>
+            <button class="journey-link" type="button" data-map-action="practice"><span data-practice-cta-zh="练这式 60 秒" data-practice-cta-en="Practice 60 sec">练这式 60 秒</span><span aria-hidden="true"> →</span></button>
           </div>
           ${ready || released ? `<div class="journey-checkpoint-actions">
-            ${ready ? '<button class="button primary" type="button" data-map-action="release">开启本周奖励</button>' : ''}
+            ${ready ? '<button class="button primary" type="button" data-map-action="release" data-release-zh="开启本周奖励" data-release-en="Claim this week’s reward">开启本周奖励</button>' : ''}
             ${released ? `
-              <button class="journey-link" type="button" data-map-action="training">体验全开招式</button>
-              ${wardrobeReward ? '<button class="journey-link" type="button" data-map-action="outfit">查看新装扮</button>' : ''}
-              <button class="journey-link" type="button" data-map-action="share">保存分享卡</button>` : ''}
+              <button class="journey-link" type="button" data-map-action="training" data-training-zh="体验全开招式" data-training-en="Try the open forms">体验全开招式</button>
+              ${wardrobeReward ? '<button class="journey-link" type="button" data-map-action="outfit" data-outfit-zh="查看新装扮" data-outfit-en="View new outfit">查看新装扮</button>' : ''}
+              <button class="journey-link" type="button" data-map-action="share" data-share-zh="保存分享卡" data-share-en="Save share card">保存分享卡</button>` : ''}
           </div>` : ''}
         </div>
       </div>`;
@@ -109,6 +117,7 @@ export function mountJourneyMap(host, {onPractice, onCourse, onTraining, onOutfi
       activeRoute ? content.querySelector('[data-map-route="' + activeRoute + '"]') :
       restoreMapFocus ? content.querySelector('.winter-map-viewport') : null;
     retainedFocus?.focus({preventScroll: true});
+    window.QimaiHomeI18n?.refresh?.();
   }
 
   async function refresh() {
