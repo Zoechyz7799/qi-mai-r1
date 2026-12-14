@@ -130,12 +130,16 @@ function applyHomeLocale(locale) {
 
   const reset = root.querySelector('[data-map-zoom="reset"]');
   if (reset) {
-    reset.textContent = copy.mapReset;
-    reset.setAttribute('aria-label', copy.mapResetAria);
-    reset.setAttribute('title', copy.mapResetAria);
+    if (reset.textContent !== copy.mapReset) reset.textContent = copy.mapReset;
+    if (reset.getAttribute('aria-label') !== copy.mapResetAria) {
+      reset.setAttribute('aria-label', copy.mapResetAria);
+      reset.setAttribute('title', copy.mapResetAria);
+    }
   }
   const zoomGroup = root.querySelector('.winter-map-zoom');
-  if (zoomGroup) zoomGroup.setAttribute('aria-label', copy.mapZoomAria);
+  if (zoomGroup && zoomGroup.getAttribute('aria-label') !== copy.mapZoomAria) {
+    zoomGroup.setAttribute('aria-label', copy.mapZoomAria);
+  }
 
   const switcher = document.getElementById('homeLangSwitch');
   if (switcher) {
@@ -167,10 +171,18 @@ function mountHomeI18n() {
     applyHomeLocale(next);
   });
 
-  // Map chrome is rendered asynchronously; refresh when #journeyMap updates.
+  // Map chrome is rendered asynchronously; refresh once structure appears/changes.
   const mapHost = document.getElementById('journeyMap');
   if (mapHost) {
-    new MutationObserver(() => apply()).observe(mapHost, {childList: true, subtree: true});
+    let scheduled = false;
+    new MutationObserver(() => {
+      if (applying || scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        apply();
+      });
+    }).observe(mapHost, {childList: true});
   }
 
   window.QimaiHomeI18n = {refresh: apply, readLocale};
